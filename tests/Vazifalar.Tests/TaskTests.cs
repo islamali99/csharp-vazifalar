@@ -133,6 +133,24 @@ public sealed class Vazifa09Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa10Tests
+{
+    [TestMethod]
+    public void Escape_va_verbatim()
+    {
+        var lines = TaskRunner.Run("Vazifa10");
+        var code = TaskRunner.Source("Vazifa10");
+        StringAssert.Contains(code, "@\"", "Yo'lni verbatim string (`@\"...\"`) bilan yozing.");
+        StringAssert.Contains(code, "\\\"", "Qo'shtirnoqni escape (`\\\"`) bilan yozing.");
+        StringAssert.Contains(code, "\\n", "3- va 4-qator orasida `\\n` ishlating.");
+        StringAssert.Contains(code, "\\t", "So'zlar orasida `\\t` ishlating.");
+        TaskRunner.Lines(
+            [@"Papka: C:\Darslar\Vazifa10", "Ustoz: \"Kodni o'qing!\" dedi.", "Ism\tYosh", "Ali\t16"],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
