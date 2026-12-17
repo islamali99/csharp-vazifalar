@@ -14,5 +14,6 @@
     <Project Path="vazifalar/Vazifa09/Vazifa09.csproj" />
     <Project Path="vazifalar/Vazifa10/Vazifa10.csproj" />
     <Project Path="vazifalar/Vazifa11/Vazifa11.csproj" />
+    <Project Path="vazifalar/Vazifa12/Vazifa12.csproj" />
   </Folder>
 </Solution>

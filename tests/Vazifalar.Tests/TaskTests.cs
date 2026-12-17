@@ -183,6 +183,52 @@ public sealed class Vazifa11Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa12Tests
+{
+    [TestMethod]
+    public void Kesish_va_ozgartirish()
+    {
+        var lines = TaskRunner.Run("Vazifa12");
+        var code = TaskRunner.Source("Vazifa12");
+        foreach (var literal in new[] { "\"   aLiJoN   \"", "\"+998 90 123 45 67\"", "\"hisobot.dekabr.pdf\"" })
+        {
+            StringAssert.Contains(code, literal, $"Kodda {literal} topilmadi. README'dagi 3 qator bilan boshlang.");
+        }
+
+        foreach (var method in new[] { "Trim", "ToUpper", "ToLower", "Replace", "Substring", "Remove", "LastIndexOf" })
+        {
+            StringAssert.Contains(code, method, $"Kodda `{method}` topilmadi.");
+        }
+
+        foreach (var text in new[] { "ALIJON", "alijon", "998901234567" })
+        {
+            Assert.IsFalse(code.Contains(text, StringComparison.Ordinal),
+                $"Kodda {text} qo'lda yozilgan. Natijani metodlar qaytarsin.");
+        }
+
+        Assert.IsFalse(Regex.IsMatch(code, @"(?<!\.)pdf"),
+            "Kodda pdf qo'lda yozilgan. Kengaytmani Substring kesib olsin.");
+        Assert.IsFalse(Regex.IsMatch(code, @"hisobot\.dekabr(?!\.pdf)"),
+            "Kodda hisobot.dekabr qo'lda yozilgan. Nomni Remove qaytarsin.");
+        Assert.AreEqual(1, Regex.Matches(code, @"(?<!\d)90(?!\d)").Count,
+            "Kodda 90 qo'lda yozilgan. Operator kodini Substring kesib olsin.");
+        TaskRunner.NotHardcoded(code, "14", "Nuqtani LastIndexOf topsin.");
+        TaskRunner.NotHardcoded(code, "15", "Nuqtani LastIndexOf topsin, keyin unga 1 qo'shing.");
+        TaskRunner.Lines(
+            [
+                "Ism: [aLiJoN]",
+                "Katta harfda: ALIJON",
+                "Kichik harfda: alijon",
+                "Telefon: +998901234567",
+                "Operator kodi: 90",
+                "Kengaytma: pdf",
+                "Nomi: hisobot.dekabr",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
