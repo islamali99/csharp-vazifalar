@@ -1,0 +1,80 @@
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+
+namespace Vazifalar.Tests;
+
+/// <summary>
+/// Runs a student's console program in-process and returns what it printed.
+/// </summary>
+internal static class TaskRunner
+{
+    public static string[] Run(string project)
+    {
+        var assembly = Assembly.Load(project);
+        var entry = assembly.EntryPoint
+            ?? throw new AssertFailedException($"{project}: dastur topilmadi.");
+
+        var originalOut = Console.Out;
+        var originalCulture = CultureInfo.CurrentCulture;
+        var output = new StringWriter();
+        try
+        {
+            // Same number format on every computer (1,234 not 1 234).
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Console.SetOut(output);
+            var args = entry.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
+            entry.Invoke(null, args);
+        }
+        catch (TargetInvocationException e) when (e.InnerException is not null)
+        {
+            throw new AssertFailedException(
+                $"{project}: dastur xato bilan to'xtadi: {e.InnerException.GetType().Name}: {e.InnerException.Message}");
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            CultureInfo.CurrentCulture = originalCulture;
+        }
+
+        var text = output.ToString().Replace("\r\n", "\n").TrimEnd('\n');
+        if (text.Trim() == "TODO")
+        {
+            Assert.Inconclusive($"{project}: vazifa hali boshlanmagan (TODO).");
+        }
+
+        return text.Length == 0 ? [] : text.Split('\n');
+    }
+
+    public static string Source(string project)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CSharpVazifalar.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        if (dir is null)
+        {
+            throw new AssertFailedException("Repo papkasi topilmadi.");
+        }
+
+        var code = File.ReadAllText(Path.Combine(dir.FullName, "vazifalar", project, "Program.cs"));
+        // Drop comments so that words inside them are not counted as code.
+        return Regex.Replace(code, @"//.*?$|/\*.*?\*/", "", RegexOptions.Multiline | RegexOptions.Singleline);
+    }
+
+    public static void Lines(string[] expected, string[] actual)
+    {
+        var expectedText = string.Join("\n", expected);
+        var actualText = string.Join("\n", actual);
+        Assert.AreEqual(expectedText, actualText,
+            $"\nKutilgan natija:\n{expectedText}\n\nSizning natijangiz:\n{actualText}\n");
+    }
+
+    public static void NotHardcoded(string code, string number, string hint)
+    {
+        Assert.IsFalse(Regex.IsMatch(code, $@"(?<![\w.]){Regex.Escape(number)}(?![\w.])"),
+            $"Kodda {number} soni qo'lda yozilgan. {hint}");
+    }
+}

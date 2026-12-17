@@ -1,0 +1,3 @@
+# Store and check out text files with LF line endings on every OS (Windows included),
+# so `dotnet format --verify-no-changes` gives the same result everywhere.
+* text=auto eol=lf

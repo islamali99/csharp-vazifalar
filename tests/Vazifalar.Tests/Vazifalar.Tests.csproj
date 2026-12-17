@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\vazifalar\Vazifa01\Vazifa01.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa02\Vazifa02.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa03\Vazifa03.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa04\Vazifa04.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa05\Vazifa05.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa06\Vazifa06.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa07\Vazifa07.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa08\Vazifa08.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa09\Vazifa09.csproj" />
+  </ItemGroup>
+
+</Project>

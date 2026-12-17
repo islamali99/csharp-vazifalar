@@ -1,0 +1,32 @@
+name: Tekshiruv
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tekshiruv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Kod uslubi (dotnet format)
+        run: dotnet format --verify-no-changes --no-restore --verbosity diagnostic
+
+      - name: Build
+        run: dotnet build --no-restore
+
+      - name: Testlar
+        run: dotnet test --no-build

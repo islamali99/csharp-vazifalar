@@ -1,0 +1,79 @@
+# C# va .NET kursi: uyga vazifalar
+
+Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Siz kodni yozasiz, testlar esa dasturingiz ekranga to'g'ri natija chiqarganini avtomatik tekshiradi.
+
+**Kerak:** .NET 10 SDK, Git, VS Code (1-bo'lim videolari).
+
+## Vazifalar
+
+| Vazifa | Mavzu | Video |
+|---|---|---|
+| [Vazifa01](vazifalar/Vazifa01) | O'zim haqimda | 1.7 |
+| [Vazifa02](vazifalar/Vazifa02) | Yoshni hisoblash | 3.2 |
+| [Vazifa03](vazifalar/Vazifa03) | Nomlash qoidalari | 3.3 |
+| [Vazifa04](vazifalar/Vazifa04) | Reference type: Talaba | 3.5 |
+| [Vazifa05](vazifalar/Vazifa05) | String: indeks va Length | 4.1 |
+| [Vazifa06](vazifalar/Vazifa06) | String immutable: ToUpper | 4.2 |
+| [Vazifa07](vazifalar/Vazifa07) | Interpolation | 4.3 |
+| [Vazifa08](vazifalar/Vazifa08) | Formatlash: chek | 4.4 |
+| [Vazifa09](vazifalar/Vazifa09) | Composite formatting: chek | 4.5 |
+
+Har bir vazifaning sharti o'z papkasidagi `README.md` da.
+
+## Qanday ishlash kerak
+
+Bu qadamlar Git bo'limi videolarida batafsil ko'rsatiladi.
+
+1. Bu repoda **Fork** tugmasini bosing: GitHub'da sizning nusxangiz paydo bo'ladi.
+2. Nusxangizni kompyuterga oling:
+   ```bash
+   git clone https://github.com/<sizning-username>/csharp-vazifalar.git
+   cd csharp-vazifalar
+   ```
+3. Vazifani bajaring: `vazifalar/VazifaNN/Program.cs` faylidagi `TODO` qatorini o'chirib, kodingizni yozing.
+4. Dasturni ishga tushiring:
+   ```bash
+   dotnet run --project vazifalar/Vazifa02
+   ```
+5. Testlarni ishga tushiring:
+   ```bash
+   dotnet test
+   ```
+6. Kod uslubini to'g'rilang (bo'sh joy va chekinishlarni o'zi tuzatadi):
+   ```bash
+   dotnet format
+   ```
+7. O'zgarishlarni saqlang va GitHub'ga yuboring:
+   ```bash
+   git add .
+   git commit -m "Vazifa02 bajarildi"
+   git push
+   ```
+8. GitHub'da o'z nusxangizdan **Pull request** oching. Avtomatik tekshiruv (GitHub Actions) ishga tushadi.
+
+## Avtomatik tekshiruv nimani tekshiradi
+
+Har bir push va pull request'da uchta qadam bajariladi:
+
+| Qadam | Buyruq | Nimani tekshiradi |
+|---|---|---|
+| Kod uslubi | `dotnet format --verify-no-changes` | Bo'sh joylar va chekinishlar `.editorconfig` qoidalariga mosmi |
+| Build | `dotnet build` | Kod xatosiz kompilyatsiya bo'ladimi |
+| Testlar | `dotnet test` | Dastur to'g'ri natija chiqaradimi |
+
+Uchalasi ham yashil bo'lsa — vazifa qabul qilinadi.
+
+## Ko'p beriladigan savollar
+
+**Testlarda `Skipped` deb chiqyapti.** Bu xato emas. Siz hali boshlamagan vazifalarning testlari o'tkazib yuboriladi (`Program.cs` da hali `TODO` turibdi).
+
+**Testni faqat bitta vazifa uchun ishga tushirsa bo'ladimi?** Ha:
+```bash
+dotnet test --filter Vazifa02
+```
+
+**"Kod uslubi" qadami qizil.** Kompyuteringizda `dotnet format` ni ishga tushiring, u bo'sh joylarni o'zi tuzatadi. Keyin yana commit va push qiling.
+
+**Mening kompyuterimda sonlar boshqacha chiqyapti (`24 000` yoki `24,000`).** Bu kompyuteringizning til sozlamasiga bog'liq (4.4-video). Testlar hamma joyda bir xil sozlamada tekshiradi, shuning uchun xavotir olmang.
+
+**Test xato berdi, nima qilaman?** Xabarni o'qing: unda "Kutilgan natija" va "Sizning natijangiz" yozilgan bo'ladi. Ularni harfma-harf solishtiring.

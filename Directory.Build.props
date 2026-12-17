@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Report .editorconfig code style rules during build (same rules dotnet format checks). -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

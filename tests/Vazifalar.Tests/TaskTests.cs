@@ -1,0 +1,157 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace Vazifalar.Tests;
+
+[TestClass]
+public sealed class Vazifa01Tests
+{
+    [TestMethod]
+    public void Kamida_uch_qator()
+    {
+        var lines = TaskRunner.Run("Vazifa01");
+        var filled = lines.Count(l => l.Trim().Length > 0);
+        Assert.IsGreaterThanOrEqualTo(3, filled, $"Kamida 3 qator kerak, sizda {filled} ta.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa02Tests
+{
+    [TestMethod]
+    public void Yosh_hisoblanadi()
+    {
+        var lines = TaskRunner.Run("Vazifa02");
+        var code = TaskRunner.Source("Vazifa02");
+        StringAssert.Contains(code, "tugilganYil", "tugilganYil o'zgaruvchisi topilmadi.");
+        StringAssert.Contains(code, "joriyYil", "joriyYil o'zgaruvchisi topilmadi.");
+        TaskRunner.NotHardcoded(code, "16", "Yoshni joriyYil - tugilganYil bilan hisoblang.");
+        TaskRunner.Lines(["16"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa03Tests
+{
+    [TestMethod]
+    public void Nomlar_va_natija()
+    {
+        var lines = TaskRunner.Run("Vazifa03");
+        var code = TaskRunner.Source("Vazifa03");
+        foreach (var name in new[] { "yosh", "sinf", "vazn", "tugilganYil", "maktabRaqami" })
+        {
+            Assert.IsTrue(Regex.IsMatch(code, $@"\bint\s+{name}\b"),
+                $"`int {name}` topilmadi. Nom aynan shunday bo'lishi kerak (camelCase).");
+        }
+
+        TaskRunner.Lines(["15", "9", "50", "2011", "21"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa04Tests
+{
+    [TestMethod]
+    public void Bitta_obyekt_ikki_havola()
+    {
+        var lines = TaskRunner.Run("Vazifa04");
+        var code = TaskRunner.Source("Vazifa04");
+        var talaba = Type.GetType("Talaba, Vazifa04");
+        Assert.IsNotNull(talaba?.GetField("Vazn"), "Talaba class'ida `public int Vazn;` maydoni yo'q.");
+        Assert.HasCount(1, Regex.Matches(code, @"new\s+Talaba\s*\("),
+            "`new Talaba()` faqat bir marta bo'lishi kerak: ikkinchi talaba `= birinchi` bilan olinadi.");
+        TaskRunner.Lines(["55"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa05Tests
+{
+    [TestMethod]
+    public void Uzunlik_va_harflar()
+    {
+        var lines = TaskRunner.Run("Vazifa05");
+        var code = TaskRunner.Source("Vazifa05");
+        StringAssert.Contains(code, ".Length", "Uzunlikni `Length` bilan oling.");
+        TaskRunner.NotHardcoded(code, "11", "Uzunlikni `toliqIsm.Length` bilan oling.");
+        TaskRunner.Lines(["11", "A", "v"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa06Tests
+{
+    [TestMethod]
+    public void Asl_va_katta_harfli()
+    {
+        var lines = TaskRunner.Run("Vazifa06");
+        var code = TaskRunner.Source("Vazifa06");
+        StringAssert.Contains(code, "ToUpper()", "`ToUpper()` ishlatilmagan.");
+        Assert.DoesNotContain("\"ALI\"", code, "\"ALI\" ni qo'lda yozmang, `ToUpper()` bilan oling.");
+        TaskRunner.Lines(["ali", "ALI"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa07Tests
+{
+    [TestMethod]
+    public void Interpolation_gap()
+    {
+        var lines = TaskRunner.Run("Vazifa07");
+        var code = TaskRunner.Source("Vazifa07");
+        StringAssert.Contains(code, "$\"", "Interpolation (`$\"...\"`) ishlatilmagan.");
+        TaskRunner.NotHardcoded(code, "16", "Yoshni o'zgaruvchilardan hisoblang.");
+        TaskRunner.Lines(["Mening ismim Ali Valiyev, men 2010-yilda tug'ilganman, hozir 16 yoshdaman."], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa08Tests
+{
+    [TestMethod]
+    public void Chek_interpolation()
+    {
+        var lines = TaskRunner.Run("Vazifa08");
+        var code = TaskRunner.Source("Vazifa08");
+        StringAssert.Contains(code, "$\"", "Interpolation (`$\"...\"`) ishlatilmagan.");
+        Receipt.Check(lines, code);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa09Tests
+{
+    [TestMethod]
+    public void Chek_string_format()
+    {
+        var lines = TaskRunner.Run("Vazifa09");
+        var code = TaskRunner.Source("Vazifa09");
+        Assert.DoesNotContain("$\"", code, "Bu vazifada interpolation (`$\"`) emas, `string.Format` ishlating.");
+        StringAssert.Contains(code, "{0", "Qolipda `{0}` kabi raqamlangan joylar topilmadi.");
+        Receipt.Check(lines, code);
+    }
+}
+
+internal static class Receipt
+{
+    public static void Check(string[] lines, string code)
+    {
+        TaskRunner.NotHardcoded(code, "51500", "Jami summani dastur hisoblasin.");
+        TaskRunner.NotHardcoded(code, "24000", "Summani soni * narxi bilan hisoblang.");
+        Assert.HasCount(6, lines, "Chekda 6 qator bo'lishi kerak: sarlavha, 3 mahsulot, jami, sana.");
+
+        var c = CultureInfo.InvariantCulture;
+        string[] expected =
+        [
+            string.Format(c, "{0,-10}{1,5}{2,12}", "Mahsulot", "Soni", "Summa"),
+            string.Format(c, "{0,-10}{1,5}{2,12:N0}", "Olma", 2, 24000),
+            string.Format(c, "{0,-10}{1,5}{2,12:N0}", "Non", 3, 12000),
+            string.Format(c, "{0,-10}{1,5}{2,12:N0}", "Sut", 1, 15500),
+            string.Format(c, "{0,-10}{1,5}{2,12:N0}", "Jami", "", 51500),
+        ];
+        TaskRunner.Lines(expected, lines[..5]);
+        StringAssert.Matches(lines[5], new Regex(@"^Sana: \d{2}\.\d{2}\.\d{4}$"),
+            "Oxirgi qator `Sana: dd.MM.yyyy` ko'rinishida bo'lishi kerak.");
+    }
+}

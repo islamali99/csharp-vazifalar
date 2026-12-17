@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vazifalar.Tests/Vazifalar.Tests.csproj" />
+  </Folder>
+  <Folder Name="/vazifalar/">
+    <Project Path="vazifalar/Vazifa01/Vazifa01.csproj" />
+    <Project Path="vazifalar/Vazifa02/Vazifa02.csproj" />
+    <Project Path="vazifalar/Vazifa03/Vazifa03.csproj" />
+    <Project Path="vazifalar/Vazifa04/Vazifa04.csproj" />
+    <Project Path="vazifalar/Vazifa05/Vazifa05.csproj" />
+    <Project Path="vazifalar/Vazifa06/Vazifa06.csproj" />
+    <Project Path="vazifalar/Vazifa07/Vazifa07.csproj" />
+    <Project Path="vazifalar/Vazifa08/Vazifa08.csproj" />
+    <Project Path="vazifalar/Vazifa09/Vazifa09.csproj" />
+  </Folder>
+</Solution>
