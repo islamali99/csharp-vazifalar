@@ -17,6 +17,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa07](vazifalar/Vazifa07) | Interpolation | 4.3 |
 | [Vazifa08](vazifalar/Vazifa08) | Formatlash: chek | 4.4 |
 | [Vazifa09](vazifalar/Vazifa09) | Composite formatting: chek | 4.5 |
+| [Vazifa10](vazifalar/Vazifa10) | Maxsus belgilar: escape va verbatim | 4.6 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
