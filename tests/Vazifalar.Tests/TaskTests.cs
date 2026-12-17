@@ -151,6 +151,38 @@ public sealed class Vazifa10Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa11Tests
+{
+    [TestMethod]
+    public void Qidirish_metodlari()
+    {
+        var lines = TaskRunner.Run("Vazifa11");
+        var code = TaskRunner.Source("Vazifa11");
+        StringAssert.Contains(code, "\"Rasm.Oila.Yoz.JPG\"", "Kodni `string fayl = \"Rasm.Oila.Yoz.JPG\";` bilan boshlang.");
+        foreach (var method in new[] { "Contains", "StartsWith", "EndsWith", "IndexOf", "LastIndexOf", "OrdinalIgnoreCase" })
+        {
+            StringAssert.Contains(code, method, $"Kodda `{method}` topilmadi.");
+        }
+
+        Assert.IsFalse(Regex.IsMatch(code, @"\b(True|False)\b"),
+            "Kodda True yoki False qo'lda yozilgan. Javobni metodlar qaytarsin.");
+        TaskRunner.NotHardcoded(code, "4", "Indeksni IndexOf topsin.");
+        TaskRunner.NotHardcoded(code, "13", "Indeksni LastIndexOf topsin.");
+        TaskRunner.Lines(
+            [
+                "oila bormi: True",
+                "Rasm bilan boshlanadimi: True",
+                ".jpg bilan tugaydimi: False",
+                ".jpg bilan tugaydimi (katta-kichik farqsiz): True",
+                "Birinchi nuqta: 4",
+                "Oxirgi nuqta: 13",
+                "Qish qayerda: -1",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
