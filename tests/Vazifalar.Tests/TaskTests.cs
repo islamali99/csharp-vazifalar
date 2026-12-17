@@ -270,6 +270,45 @@ public sealed class Vazifa13Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa14Tests
+{
+    [TestMethod]
+    public void Tekislash_va_solishtirish()
+    {
+        var lines = TaskRunner.Run("Vazifa14");
+        var code = TaskRunner.Source("Vazifa14");
+        foreach (var literal in new[] { "\"42\"", "\"Olma\"", "\"5000\"", "\"Admin\"", "\"admin\"", "\"Bobur\"", "\"Aziz\"" })
+        {
+            StringAssert.Contains(code, literal, $"Kodda {literal} topilmadi. README'dagi 7 qator bilan boshlang.");
+        }
+
+        foreach (var word in new[] { "PadLeft", "PadRight", "==", "Equals", "OrdinalIgnoreCase", "Compare", "CompareTo" })
+        {
+            StringAssert.Contains(code, word, $"Kodda `{word}` topilmadi.");
+        }
+
+        Assert.IsTrue(Regex.IsMatch(code, @"StringComparison\.Ordinal\b"), "Kodda `StringComparison.Ordinal` topilmadi.");
+        Assert.IsFalse(Regex.IsMatch(code, @"\b(True|False)\b"),
+            "Kodda True yoki False qo'lda yozilgan. Javobni solishtirish qaytarsin.");
+        Assert.IsFalse(code.Contains("00042", StringComparison.Ordinal), "Kodda 00042 qo'lda yozilgan. PadLeft ishlating.");
+        Assert.IsFalse(Regex.IsMatch(code, @"Olma\.|""\s+5000"), "Nuqta yoki bo'sh joylar qo'lda yozilgan. PadRight va PadLeft ishlating.");
+        TaskRunner.NotHardcoded(code, "1", "Natijani Compare / CompareTo qaytarsin.");
+        TaskRunner.NotHardcoded(code, "32", "Natijani Compare qaytarsin.");
+        TaskRunner.Lines(
+            [
+                "Kod: 00042",
+                "[Olma......][  5000]",
+                "== natijasi: False",
+                "Equals (farqsiz): True",
+                "Compare: 1",
+                "CompareTo: -1",
+                "Ordinal: -32",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)

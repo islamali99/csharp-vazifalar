@@ -21,6 +21,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa11](vazifalar/Vazifa11) | Stringda qidirish | 4.7 |
 | [Vazifa12](vazifalar/Vazifa12) | Kesish va o'zgartirish | 4.8 |
 | [Vazifa13](vazifalar/Vazifa13) | Bo'lish va birlashtirish | 4.9 |
+| [Vazifa14](vazifalar/Vazifa14) | Tekislash va solishtirish | 4.10 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
