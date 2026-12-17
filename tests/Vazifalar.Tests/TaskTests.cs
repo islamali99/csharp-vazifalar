@@ -229,6 +229,47 @@ public sealed class Vazifa12Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa13Tests
+{
+    [TestMethod]
+    public void Bolish_va_birlashtirish()
+    {
+        var lines = TaskRunner.Run("Vazifa13");
+        var code = TaskRunner.Source("Vazifa13");
+        foreach (var literal in new[] { "\"17.12.2026\"", "\"olma, anor,  nok ,uzum\"", "\"Bugun  havo   juda yaxshi\"" })
+        {
+            StringAssert.Contains(code, literal, $"Kodda {literal} topilmadi. README'dagi 3 qator bilan boshlang.");
+        }
+
+        foreach (var word in new[] { "Split", "Join", "Length", "TrimEntries", "RemoveEmptyEntries" })
+        {
+            StringAssert.Contains(code, word, $"Kodda `{word}` topilmadi.");
+        }
+
+        Assert.IsFalse(code.Contains("2026-12-17", StringComparison.Ordinal),
+            "Kodda 2026-12-17 qo'lda yozilgan. Uni string.Join yig'sin.");
+        Assert.AreEqual(1, Regex.Matches(code, "uzum").Count,
+            "Kodda uzum qo'lda yozilgan. Oxirgi mevani indeks bilan oling.");
+        Assert.IsFalse(Regex.IsMatch(code, @"olma\s*\|"),
+            "Ro'yxat qo'lda yozilgan. Uni string.Join yig'sin.");
+        TaskRunner.NotHardcoded(code, "17", "Kunni Split bilan oling.");
+        TaskRunner.NotHardcoded(code, "2026", "Yilni Split bilan oling.");
+        TaskRunner.NotHardcoded(code, "4", "Sonini Length bersin.");
+        TaskRunner.Lines(
+            [
+                "Kun: 17",
+                "Yil: 2026",
+                "Yangi format: 2026-12-17",
+                "Mevalar soni: 4",
+                "Oxirgi meva: uzum",
+                "Ro'yxat: olma | anor | nok | uzum",
+                "So'zlar soni: 4",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
