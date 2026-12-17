@@ -19,6 +19,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa09](vazifalar/Vazifa09) | Composite formatting: chek | 4.5 |
 | [Vazifa10](vazifalar/Vazifa10) | Maxsus belgilar: escape va verbatim | 4.6 |
 | [Vazifa11](vazifalar/Vazifa11) | Stringda qidirish | 4.7 |
+| [Vazifa12](vazifalar/Vazifa12) | Kesish va o'zgartirish | 4.8 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
