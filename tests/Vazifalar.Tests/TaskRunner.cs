@@ -29,7 +29,7 @@ internal static class TaskRunner
             var args = entry.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
             entry.Invoke(null, args);
         }
-        catch (TargetInvocationException e) when (e.InnerException is not null)
+        catch(TargetInvocationException e) when(e.InnerException is not null)
         {
             throw new AssertFailedException(
                 $"{project}: dastur xato bilan to'xtadi: {e.InnerException.GetType().Name}: {e.InnerException.Message}");
@@ -42,7 +42,7 @@ internal static class TaskRunner
         }
 
         var text = output.ToString().Replace("\r\n", "\n").TrimEnd('\n');
-        if (text.Trim() == "TODO")
+        if(text.Trim() == "TODO")
         {
             Assert.Inconclusive($"{project}: vazifa hali boshlanmagan (TODO).");
         }
@@ -53,12 +53,12 @@ internal static class TaskRunner
     public static string Source(string project)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CSharpVazifalar.slnx")))
+        while(dir is not null && !File.Exists(Path.Combine(dir.FullName, "CSharpVazifalar.slnx")))
         {
             dir = dir.Parent;
         }
 
-        if (dir is null)
+        if(dir is null)
         {
             throw new AssertFailedException("Repo papkasi topilmadi.");
         }
