@@ -532,6 +532,105 @@ public sealed class Vazifa22Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa23Tests
+{
+    [TestMethod]
+    [DataRow("Ali", "7", "12", "49", "12", DisplayName = "Ikkinchisi katta")]
+    [DataRow("Vali", "9", "-3", "81", "9", DisplayName = "Birinchisi katta")]
+    [DataRow("Guli", "-5", "-5", "25", "-5", DisplayName = "Teng sonlar")]
+    public void Uchta_funksiya(string ism, string a, string b, string kvadrat, string katta)
+    {
+        var lines = TaskRunner.Run("Vazifa23", ism, a, b);
+        var code = TaskRunner.Source("Vazifa23");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bvoid\s+Salomlash\s*\(\s*string\b"), "Kodda `void Salomlash(string ism)` funksiyasi topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bint\s+Kvadrat\s*\(\s*int\b"), "Kodda `int Kvadrat(int son)` funksiyasi topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bint\s+Katta\s*\(\s*int\b"), "Kodda `int Katta(int a, int b)` funksiyasi topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"=>"), "Kodda `=>` topilmadi: kamida bitta funksiyani qisqa yozing.");
+        Assert.IsFalse(Regex.IsMatch(code, @"\bMath\s*\.\s*Max\b"), "`Math.Max` ishlatmang, `Katta` ni o'zingiz yozing.");
+        TaskRunner.Lines(
+            [
+                $"Salom, {ism}!",
+                $"Kvadrat: {kvadrat}",
+                $"Kattasi: {katta}",
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa24Tests
+{
+    [TestMethod]
+    [DataRow("17", "5", "3", "2", DisplayName = "Qoldiqli")]
+    [DataRow("20", "4", "5", "0", DisplayName = "Qoldiqsiz")]
+    [DataRow("3", "10", "0", "3", DisplayName = "Kichik songa katta son")]
+    public void Bolish_va_almashtirish(string a, string b, string butun, string qoldiq)
+    {
+        var lines = TaskRunner.Run("Vazifa24", a, b);
+        var code = TaskRunner.Source("Vazifa24");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bvoid\s+Bolish\s*\([^)]*\bout\s+int\b[^)]*\bout\s+int\b"), "Kodda ikkita `out int` parametrli `Bolish` funksiyasi topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bvoid\s+Almashtir\s*\(\s*ref\s+int\b[^)]*\bref\s+int\b"), "Kodda ikkita `ref int` parametrli `Almashtir` funksiyasi topilmadi.");
+        TaskRunner.Lines(
+            [
+                $"Butun: {butun}",
+                $"Qoldiq: {qoldiq}",
+                $"Almashdi: {b} {a}",
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa25Tests
+{
+    [TestMethod]
+    [DataRow("123", "True", "123", DisplayName = "Musbat")]
+    [DataRow("-123", "True", "-123", DisplayName = "Manfiy")]
+    [DataRow("0", "True", "0", DisplayName = "Nol")]
+    [DataRow("12a", "False", "0", DisplayName = "Harf bor")]
+    [DataRow("-", "False", "0", DisplayName = "Faqat minus")]
+    [DataRow("--5", "False", "0", DisplayName = "Ikki minus")]
+    [DataRow("2147483648", "False", "0", DisplayName = "Juda katta")]
+    [DataRow("-2147483648", "True", "-2147483648", DisplayName = "Eng kichik int")]
+    [DataRow("-99999999999999999999", "False", "0", DisplayName = "Juda kichik")]
+    public void Manfiy_sonlar(string matn, string boldi, string son)
+    {
+        var lines = TaskRunner.Run("Vazifa25", matn);
+        var code = TaskRunner.Source("Vazifa25");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bbool\s+TryParse\s*\(\s*string\b[^)]*\bout\s+int\b"), "Kodda `bool TryParse(string matn, out int son)` funksiyasi topilmadi.");
+        Assert.IsFalse(Regex.IsMatch(code, @"\.\s*(Try)?Parse\b|\bConvert\s*\."), "Tayyor `Parse`, `TryParse` va `Convert` ishlatmang.");
+        TaskRunner.Lines(
+            [
+                $"Bo'ldi: {boldi}",
+                $"Son: {son}",
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa26Tests
+{
+    [TestMethod]
+    [DataRow("5 4  3 5", "17", "5", "4.25", DisplayName = "Ortiqcha bo'sh joy")]
+    [DataRow("5 2 3", "10", "5", "3.33", DisplayName = "Yaxlitlash")]
+    [DataRow("4", "4", "4", "4.00", DisplayName = "Bitta baho")]
+    public void Baholar(string qator, string jami, string katta, string ortacha)
+    {
+        var lines = TaskRunner.Run("Vazifa26", qator);
+        var code = TaskRunner.Source("Vazifa26");
+        Assert.IsTrue(Regex.IsMatch(code, @"\.\s*Select\s*\("), "Kodda `Select` topilmadi.");
+        TaskRunner.Lines(
+            [
+                $"Jami: {jami}",
+                $"Eng katta: {katta}",
+                $"O'rtacha: {ortacha}",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
