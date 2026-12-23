@@ -26,6 +26,10 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa16](vazifalar/Vazifa16) | bool: rost yoki yolg'on | 3.6 |
 | [Vazifa17](vazifalar/Vazifa17) | Butun son turlari | 3.8 |
 | [Vazifa18](vazifalar/Vazifa18) | Parse va TryParse | 3.9 |
+| [Vazifa19](vazifalar/Vazifa19) | Kasr sonlar | 3.10 |
+| [Vazifa20](vazifalar/Vazifa20) | Turni o'tkazish: cast va Convert | 3.11 |
+| [Vazifa21](vazifalar/Vazifa21) | BigInteger: katta faktorial | 3.12 |
+| [Vazifa22](vazifalar/Vazifa22) | Matn baytlarda: UTF-8 | 3.13 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
