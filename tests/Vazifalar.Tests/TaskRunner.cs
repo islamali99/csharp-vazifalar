@@ -6,16 +6,18 @@ namespace Vazifalar.Tests;
 
 /// <summary>
 /// Runs a student's console program in-process and returns what it printed.
+/// Lines in <c>input</c> are what the user types; without them the input is empty.
 /// </summary>
 internal static class TaskRunner
 {
-    public static string[] Run(string project)
+    public static string[] Run(string project, params string[] input)
     {
         var assembly = Assembly.Load(project);
         var entry = assembly.EntryPoint
             ?? throw new AssertFailedException($"{project}: dastur topilmadi.");
 
         var originalOut = Console.Out;
+        var originalIn = Console.In;
         var originalCulture = CultureInfo.CurrentCulture;
         var output = new StringWriter();
         try
@@ -23,6 +25,7 @@ internal static class TaskRunner
             // Same number format on every computer (1,234 not 1 234).
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             Console.SetOut(output);
+            Console.SetIn(new StringReader(string.Join("\n", input)));
             var args = entry.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
             entry.Invoke(null, args);
         }
@@ -34,6 +37,7 @@ internal static class TaskRunner
         finally
         {
             Console.SetOut(originalOut);
+            Console.SetIn(originalIn);
             CultureInfo.CurrentCulture = originalCulture;
         }
 
