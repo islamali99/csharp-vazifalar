@@ -631,6 +631,140 @@ public sealed class Vazifa26Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa27Tests
+{
+    [TestMethod]
+    [DataRow("Men dasturchi bo'laman", "bo'laman dasturchi Men", DisplayName = "Uchta so'z")]
+    [DataRow("Salom", "Salom", DisplayName = "Bitta so'z")]
+    [DataRow("  bir   ikki uch ", "uch ikki bir", DisplayName = "Ortiqcha bo'sh joylar")]
+    public void Sozlar_teskari(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa27", kirish);
+        TaskRunner.Lines(
+            [
+                javob,
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa28Tests
+{
+    [TestMethod]
+    [DataRow("Dormitory", "dirty room", "True", DisplayName = "Bo'sh joyli")]
+    [DataRow("Listen", "Silent", "True", DisplayName = "Katta harfli")]
+    [DataRow("aab", "abb", "False", DisplayName = "Harflar soni har xil")]
+    [DataRow("ab", "abc", "False", DisplayName = "Ikkinchisi uzun")]
+    [DataRow("abc", "ab", "False", DisplayName = "Birinchisi uzun")]
+    public void Anagramma(string a, string b, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa28", a, b);
+        TaskRunner.Lines(
+            [
+                javob,
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa29Tests
+{
+    [TestMethod]
+    [DataRow("olma anor olma nok anor", "olma anor nok", DisplayName = "Takrorlar bor")]
+    [DataRow("bir ikki uch", "bir ikki uch", DisplayName = "Takror yo'q")]
+    [DataRow("olmazor olma", "olmazor olma", DisplayName = "So'z ichidagi so'z")]
+    [DataRow("non non non", "non", DisplayName = "Hammasi bir xil")]
+    public void Takrorsiz(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa29", kirish);
+        TaskRunner.Lines(
+            [
+                javob,
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa30Tests
+{
+    [TestMethod]
+    [DataRow("Kiyik va non ana", "3", "Kiyik non ana", DisplayName = "Uchta palindrom")]
+    [DataRow("Men dasturchi", "0", "yo'q", DisplayName = "Palindrom yo'q")]
+    [DataRow("u aka a Anna", "2", "aka Anna", DisplayName = "Bir harfli so'zlar")]
+    public void Palindrom_sozlar(string gap, string soni, string sozlar)
+    {
+        var lines = TaskRunner.Run("Vazifa30", gap);
+        TaskRunner.Lines(
+            [
+                $"Soni: {soni}",
+                $"So'zlar: {sozlar}",
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa31Tests
+{
+    [TestMethod]
+    [DataRow("xabba", "a", DisplayName = "a oldin turibdi")]
+    [DataRow("swiss", "s", DisplayName = "Birinchi belgi")]
+    [DataRow("kompyuter", "yo'q", DisplayName = "Takror yo'q")]
+    [DataRow("aA", "yo'q", DisplayName = "Katta va kichik harf boshqa")]
+    public void Birinchi_takrorlangan(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa31", kirish);
+        TaskRunner.Lines(
+            [
+                javob,
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa32Tests
+{
+    [TestMethod]
+    [DataRow("a2b1c2", "aabcc", DisplayName = "Videodagi misol")]
+    [DataRow("a12", "aaaaaaaaaaaa", DisplayName = "Ikki xonali son")]
+    [DataRow("x3y10z1", "xxxyyyyyyyyyyz", DisplayName = "Aralash")]
+    [DataRow("k1", "k", DisplayName = "Bitta belgi")]
+    public void Ochish(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa32", kirish);
+        TaskRunner.Lines(
+            [
+                javob,
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa33Tests
+{
+    [TestMethod]
+    [DataRow("aba", "4", DisplayName = "Toq uzunlik")]
+    [DataRow("aaa", "6", DisplayName = "Bir xil harflar")]
+    [DataRow("abc", "3", DisplayName = "Faqat bittaliklar")]
+    [DataRow("kiyik", "7", DisplayName = "kiyik")]
+    [DataRow("abba", "6", DisplayName = "Juft uzunlik")]
+    public void Palindrom_bolaklar(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa33", kirish);
+        TaskRunner.Lines(
+            [
+                javob,
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)

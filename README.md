@@ -34,6 +34,13 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa24](vazifalar/Vazifa24) | out va ref parametrlar | 5.2 |
 | [Vazifa25](vazifalar/Vazifa25) | O'z TryParse: manfiy sonlar bilan | 5.3 |
 | [Vazifa26](vazifalar/Vazifa26) | Bir qatordagi sonlar: LINQ | 5.4 |
+| [Vazifa27](vazifalar/Vazifa27) | So'zlar tartibini teskari qilish | 6.1 |
+| [Vazifa28](vazifalar/Vazifa28) | Anagramma: harf kattaligi va bo'sh joysiz | 6.2 |
+| [Vazifa29](vazifalar/Vazifa29) | Takrorlangan so'zlarni olib tashlash | 6.3 |
+| [Vazifa30](vazifalar/Vazifa30) | Gapdagi palindrom so'zlar | 6.4 |
+| [Vazifa31](vazifalar/Vazifa31) | Birinchi takrorlangan belgi | 6.5 |
+| [Vazifa32](vazifalar/Vazifa32) | Siqilgan matnni ochish | 6.6 |
+| [Vazifa33](vazifalar/Vazifa33) | Nechta palindrom bo'lak bor | 6.7 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
