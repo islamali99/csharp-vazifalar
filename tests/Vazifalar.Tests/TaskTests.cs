@@ -938,3 +938,41 @@ public sealed class Vazifa40Tests
         TaskRunner.Lines([javob], lines);
     }
 }
+
+[TestClass]
+public sealed class Vazifa41Tests
+{
+    [TestMethod]
+    [DataRow("285000", "2", "1", "3", "5000", DisplayName = "Misol")]
+    [DataRow("9999", "0", "0", "0", "9999", DisplayName = "Kupyuraga yetmaydi")]
+    [DataRow("0", "0", "0", "0", "0", DisplayName = "Nol")]
+    [DataRow("5000060000", "50000", "1", "1", "0", DisplayName = "int ga sig'maydi")]
+    public void Bankomat(string summa, string yuz, string ellik, string on, string qoldi)
+    {
+        var lines = TaskRunner.Run("Vazifa41", summa);
+        var code = TaskRunner.Source("Vazifa41");
+        Assert.IsTrue(code.Contains('%'), "Kodda `%` topilmadi.");
+        Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(code, @"\b(if|for|foreach|while)\s*\("), "`if` va sikl kerak emas: `/` va `%` yetadi.");
+        TaskRunner.Lines([$"100000 dan: {yuz}", $"50000 dan: {ellik}", $"10000 dan: {on}", $"Qoldi: {qoldi}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa42Tests
+{
+    [TestMethod]
+    [DataRow("e", true, false, true, DisplayName = "Kichik unli")]
+    [DataRow("U", true, false, true, DisplayName = "Katta unli")]
+    [DataRow("Z", true, false, false, DisplayName = "Chegaradagi harf")]
+    [DataRow("9", false, true, false, DisplayName = "Chegaradagi raqam")]
+    [DataRow("#", false, false, false, DisplayName = "Panjara")]
+    [DataRow("[", false, false, false, DisplayName = "Z dan keyingi belgi")]
+    public void Belgi(string belgi, bool harf, bool raqam, bool unli)
+    {
+        var lines = TaskRunner.Run("Vazifa42", belgi);
+        var code = TaskRunner.Source("Vazifa42");
+        Assert.IsTrue(code.Contains("&&") && code.Contains("||"), "Kodda `&&` va `||` ikkalasi ham bo'lsin.");
+        Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(code, @"\bif\s*\(|char\.Is"), "`if` va `char.Is...` ishlatmang.");
+        TaskRunner.Lines([$"Harf: {harf}", $"Raqam: {raqam}", $"Unli: {unli}"], lines);
+    }
+}
