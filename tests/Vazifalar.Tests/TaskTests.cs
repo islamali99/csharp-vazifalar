@@ -430,6 +430,108 @@ public sealed class Vazifa18Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa19Tests
+{
+    [TestMethod]
+    public void Bolish_va_pul()
+    {
+        var lines = TaskRunner.Run("Vazifa19");
+        var code = TaskRunner.Source("Vazifa19");
+        Assert.IsTrue(Regex.IsMatch(code, @"%"), "Kodda `%` topilmadi: ortib qolgan konfetni qoldiq bilan hisoblang.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bdouble\b"), "Kodda `double` topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bdecimal\b"), "Kodda `decimal` topilmadi: pul uchun decimal kerak.");
+        foreach (var son in new[] { "12", "4.25", "13501.50", "13501.50M" })
+        {
+            TaskRunner.NotHardcoded(code, son, "Javobni dastur hisoblasin.");
+        }
+
+        TaskRunner.Lines(
+        [
+            "Har bir bolaga: 12",
+            "Ortib qoldi: 4",
+            "O'rtacha ball: 4.25",
+            "Jami narx: 13501.50",
+        ], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa20Tests
+{
+    [TestMethod]
+    public void Cast_va_Convert()
+    {
+        var lines = TaskRunner.Run("Vazifa20");
+        var code = TaskRunner.Source("Vazifa20");
+        foreach (var tur in new[] { "int", "byte", "char", "double" })
+        {
+            Assert.IsTrue(Regex.IsMatch(code, $@"\(\s*{tur}\s*\)"), $"Kodda `({tur})` cast topilmadi.");
+        }
+
+        Assert.IsTrue(Regex.IsMatch(code, @"\bConvert\.ToInt32\b"), "Kodda `Convert.ToInt32` topilmadi.");
+        foreach (var son in new[] { "1999", "2000", "44", "3.5" })
+        {
+            TaskRunner.NotHardcoded(code, son, "Javobni dastur hisoblasin.");
+        }
+
+        TaskRunner.Lines(
+        [
+            "Cast: 1999",
+            "Convert: 2000",
+            "Byte: 44",
+            "Belgi: D",
+            "O'rtacha: 3.5",
+        ], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa21Tests
+{
+    [TestMethod]
+    [DataRow("0", "1", "1", DisplayName = "0!")]
+    [DataRow("5", "120", "3", DisplayName = "5!")]
+    [DataRow("25", "15511210043330985984000000", "26", DisplayName = "25!")]
+    [DataRow("40", "815915283247897734345611269596115894272000000000", "48", DisplayName = "40!")]
+    public void Faktorial(string son, string faktorial, string raqamlar)
+    {
+        var lines = TaskRunner.Run("Vazifa21", son);
+        var code = TaskRunner.Source("Vazifa21");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bBigInteger\b"), "Kodda `BigInteger` topilmadi.");
+        TaskRunner.Lines(
+            [
+                "Son kiriting:",
+                $"Faktorial: {faktorial}",
+                $"Raqamlar soni: {raqamlar}",
+            ],
+            lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa22Tests
+{
+    [TestMethod]
+    [DataRow("Salom", "5", "5", "83 97 108 111 109", DisplayName = "Lotincha")]
+    [DataRow("Салом", "5", "10", "208 161 208 176 208 187 208 190 208 188", DisplayName = "Kirillcha")]
+    [DataRow("o‘n", "3", "5", "111 226 128 152 110", DisplayName = "o‘ harfi")]
+    public void Belgilar_va_baytlar(string soz, string belgilar, string baytlar, string kodlar)
+    {
+        var lines = TaskRunner.Run("Vazifa22", soz);
+        var code = TaskRunner.Source("Vazifa22");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bGetBytes\b"), "Kodda `GetBytes` topilmadi.");
+        TaskRunner.Lines(
+            [
+                "So'z kiriting:",
+                $"Belgilar: {belgilar}",
+                $"Baytlar: {baytlar}",
+                $"Kodlar: {kodlar}",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
