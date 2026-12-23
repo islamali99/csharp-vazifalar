@@ -48,6 +48,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa38](vazifalar/Vazifa38) | Alohida klass: xavfsiz ko'paytirish | 6.9 |
 | [Vazifa39](vazifalar/Vazifa39) | Ternary operator | 5.5 |
 | [Vazifa40](vazifalar/Vazifa40) | Rasmiy ism | 6.10 |
+| [Vazifa41](vazifalar/Vazifa41) | Operatorlar: bankomat | 3.17 |
+| [Vazifa42](vazifalar/Vazifa42) | Belgi haqida uch savol | 3.18 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
