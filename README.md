@@ -41,6 +41,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa31](vazifalar/Vazifa31) | Birinchi takrorlangan belgi | 6.5 |
 | [Vazifa32](vazifalar/Vazifa32) | Siqilgan matnni ochish | 6.6 |
 | [Vazifa33](vazifalar/Vazifa33) | Nechta palindrom bo'lak bor | 6.7 |
+| [Vazifa34](vazifalar/Vazifa34) | Overflow: checked va unchecked | 3.14 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
