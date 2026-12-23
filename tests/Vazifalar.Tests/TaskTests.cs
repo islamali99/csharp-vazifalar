@@ -366,6 +366,44 @@ public sealed class Vazifa16Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa17Tests
+{
+    [TestMethod]
+    public void Diapazon_va_literallar()
+    {
+        var lines = TaskRunner.Run("Vazifa17");
+        var code = TaskRunner.Source("Vazifa17");
+        foreach (var (tur, net) in new[] { ("byte", "Byte"), ("short", "Int16"), ("long", "Int64") })
+        {
+            Assert.IsTrue(Regex.IsMatch(code, $@"\b({tur}|{net})\.MinValue\b"), $"Kodda `{tur}.MinValue` yo'q.");
+            Assert.IsTrue(Regex.IsMatch(code, $@"\b({tur}|{net})\.MaxValue\b"), $"Kodda `{tur}.MaxValue` yo'q.");
+        }
+
+        Assert.IsTrue(Regex.IsMatch(code, @"long\s+aholi\s*=\s*\d{1,3}(_\d{3})+\s*;"),
+            "Kodda `long aholi = 8_000_000_000;` yo'q (pastki chiziq bilan).");
+        Assert.IsTrue(Regex.IsMatch(code, @"int\s+rang\s*=\s*0[xX][0-9a-fA-F_]+\s*;"),
+            "Kodda `int rang = 0x...;` yo'q (o'n oltilik literal).");
+        Assert.IsTrue(Regex.IsMatch(code, @"byte\s+bayroqlar\s*=\s*0[bB][01_]+\s*;"),
+            "Kodda `byte bayroqlar = 0b...;` yo'q (ikkilik literal).");
+
+        foreach (var son in new[] { "255", "32768", "32767", "9223372036854775808", "9223372036854775807" })
+        {
+            TaskRunner.NotHardcoded(code, son, "Diapazonni MinValue/MaxValue dan oling.");
+        }
+
+        TaskRunner.Lines(
+        [
+            "byte: 0 .. 255",
+            "short: -32768 .. 32767",
+            "long: -9223372036854775808 .. 9223372036854775807",
+            "Aholi: 8000000000",
+            "Rang: 255",
+            "Bayroqlar: 10",
+        ], lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
