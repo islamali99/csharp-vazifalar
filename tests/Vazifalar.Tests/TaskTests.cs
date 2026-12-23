@@ -345,6 +345,27 @@ public sealed class Vazifa15Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa16Tests
+{
+    [TestMethod]
+    public void Bool_va_default()
+    {
+        var lines = TaskRunner.Run("Vazifa16");
+        var code = TaskRunner.Source("Vazifa16");
+        var odam = Type.GetType("Odam, Vazifa16");
+        Assert.AreEqual(typeof(bool), odam?.GetField("Haydovchi")?.FieldType,
+            "Odam class'ida `public bool Haydovchi;` maydoni yo'q.");
+        Assert.IsTrue(Regex.IsMatch(code, @"bool\s+talaba\s*=\s*true\s*;"), "Kodda `bool talaba = true;` yo'q.");
+        Assert.IsTrue(Regex.IsMatch(code, @"bool\s+ishlaydi\s*=\s*false\s*;"), "Kodda `bool ishlaydi = false;` yo'q.");
+        Assert.IsFalse(Regex.IsMatch(code, @"Haydovchi\s*=[^=]"),
+            "Haydovchi ga qiymat bermang: False maydonning default qiymatidan kelsin.");
+        Assert.IsFalse(Regex.IsMatch(code, @"""[^""]*(True|False)"),
+            "True/False ni matn ichida qo'lda yozmang: qiymatni o'zgaruvchidan oling.");
+        TaskRunner.Lines(["Talaba: True", "Ishlaydi: False", "Haydovchi: False"], lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)

@@ -23,6 +23,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa13](vazifalar/Vazifa13) | Bo'lish va birlashtirish | 4.9 |
 | [Vazifa14](vazifalar/Vazifa14) | Tekislash va solishtirish | 4.10 |
 | [Vazifa15](vazifalar/Vazifa15) | StringBuilder: ro'yxat | 4.11 |
+| [Vazifa16](vazifalar/Vazifa16) | bool: rost yoki yolg'on | 3.6 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
