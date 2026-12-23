@@ -309,6 +309,42 @@ public sealed class Vazifa14Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa15Tests
+{
+    [TestMethod]
+    public void StringBuilder_royxat()
+    {
+        var lines = TaskRunner.Run("Vazifa15");
+        var code = TaskRunner.Source("Vazifa15");
+        StringAssert.Contains(code, "\"olma,anor,nok\"", "Kodni `string xarid = \"olma,anor,nok\";` bilan boshlang.");
+        foreach (var word in new[] { "new StringBuilder", "Append(", "AppendLine", "Insert", "ToString", "Split", "for", "Length" })
+        {
+            StringAssert.Contains(code, word, $"Kodda `{word}` topilmadi.");
+        }
+
+        Assert.AreEqual(1, Regex.Matches(code, @"Console\.Write").Count,
+            "Console.Write faqat bir marta bo'lsin: hamma matnni StringBuilder yig'sin.");
+        foreach (var fruit in new[] { "olma", "anor", "nok" })
+        {
+            Assert.AreEqual(1, Regex.Matches(code, fruit).Count,
+                $"Kodda {fruit} qo'lda yozilgan. Mevalarni Split bersin.");
+        }
+
+        Assert.IsFalse(Regex.IsMatch(code, @"Jami:\s*3"), "Kodda 3 qo'lda yozilgan. Sonini Length bersin.");
+        Assert.IsFalse(Regex.IsMatch(code, @"""\s*[123]\."), "Tartib raqami qo'lda yozilgan. Uni sikl bersin.");
+        TaskRunner.Lines(
+            [
+                ">> Xaridlar ro'yxati",
+                "1. olma",
+                "2. anor",
+                "3. nok",
+                "Jami: 3 ta",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
