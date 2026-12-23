@@ -25,6 +25,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa15](vazifalar/Vazifa15) | StringBuilder: ro'yxat | 4.11 |
 | [Vazifa16](vazifalar/Vazifa16) | bool: rost yoki yolg'on | 3.6 |
 | [Vazifa17](vazifalar/Vazifa17) | Butun son turlari | 3.8 |
+| [Vazifa18](vazifalar/Vazifa18) | Parse va TryParse | 3.9 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

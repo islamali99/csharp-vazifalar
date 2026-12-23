@@ -404,6 +404,32 @@ public sealed class Vazifa17Tests
     }
 }
 
+[TestClass]
+public sealed class Vazifa18Tests
+{
+    [TestMethod]
+    [DataRow("12000", "3", "True", "True", "36000", DisplayName = "To'g'ri sonlar")]
+    [DataRow("12000", "uch", "True", "False", "0", DisplayName = "Soni matn")]
+    [DataRow("8000000000", "3000000000", "True", "False", "0", DisplayName = "Soni int ga sig'maydi")]
+    [DataRow("", "2", "False", "True", "0", DisplayName = "Narx bo'sh")]
+    public void Narx_va_soni(string narx, string soni, string narxTogri, string soniTogri, string jami)
+    {
+        var lines = TaskRunner.Run("Vazifa18", narx, soni);
+        var code = TaskRunner.Source("Vazifa18");
+        Assert.IsTrue(Regex.IsMatch(code, @"\b(long|Int64)\.TryParse\b"), "Kodda `long.TryParse` topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\b(int|Int32)\.TryParse\b"), "Kodda `int.TryParse` topilmadi.");
+        TaskRunner.Lines(
+            [
+                "Narxni kiriting:",
+                "Sonini kiriting:",
+                $"Narx to'g'ri: {narxTogri}",
+                $"Soni to'g'ri: {soniTogri}",
+                $"Jami: {jami}",
+            ],
+            lines);
+    }
+}
+
 internal static class Receipt
 {
     public static void Check(string[] lines, string code)
