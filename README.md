@@ -46,6 +46,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa36](vazifalar/Vazifa36) | Math: doira, uchburchak, qutilar | 3.16 |
 | [Vazifa37](vazifalar/Vazifa37) | Ikki summani tozalab qo'shish | 6.8 |
 | [Vazifa38](vazifalar/Vazifa38) | Alohida klass: xavfsiz ko'paytirish | 6.9 |
+| [Vazifa39](vazifalar/Vazifa39) | Ternary operator | 5.5 |
+| [Vazifa40](vazifalar/Vazifa40) | Rasmiy ism | 6.10 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

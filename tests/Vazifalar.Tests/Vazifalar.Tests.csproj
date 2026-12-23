@@ -54,6 +54,8 @@
     <ProjectReference Include="..\..\vazifalar\Vazifa36\Vazifa36.csproj" />
     <ProjectReference Include="..\..\vazifalar\Vazifa37\Vazifa37.csproj" />
     <ProjectReference Include="..\..\vazifalar\Vazifa38\Vazifa38.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa39\Vazifa39.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa40\Vazifa40.csproj" />
   </ItemGroup>
 
 </Project>

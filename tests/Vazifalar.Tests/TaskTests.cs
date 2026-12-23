@@ -901,3 +901,40 @@ public sealed class Vazifa38Tests
         Assert.AreEqual(javob, args[2], "`natija` noto'g'ri.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa39Tests
+{
+    [TestMethod]
+    [DataRow("7", "12", "toq", "12", "5", DisplayName = "Misol")]
+    [DataRow("12", "7", "juft", "12", "5", DisplayName = "Birinchisi katta")]
+    [DataRow("-3", "-8", "toq", "-3", "5", DisplayName = "Manfiy sonlar")]
+    [DataRow("0", "0", "juft", "0", "0", DisplayName = "Teng sonlar")]
+    public void Ternary(string a, string b, string juftmi, string kattasi, string farqi)
+    {
+        var lines = TaskRunner.Run("Vazifa39", a, b);
+        var code = TaskRunner.Source("Vazifa39");
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(code, @"\?[^?;]*:"), "Kodda ternary operator (`shart ? a : b`) topilmadi.");
+        Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(code, @"\bif\s*\("), "`if` ishlatmang, ternary yozing.");
+        Assert.IsFalse(code.Contains("Math."), "`Math` ishlatmang, ternary yozing.");
+        TaskRunner.Lines([$"Birinchi son: {juftmi}", $"Kattasi: {kattasi}", $"Farqi: {farqi}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa40Tests
+{
+    [TestMethod]
+    [DataRow("aLI", "VALIYEV", "erkak", "Janob Ali Valiyev", DisplayName = "Erkak")]
+    [DataRow("zuhra", "karimova", "ayol", "Xonim Zuhra Karimova", DisplayName = "Ayol")]
+    [DataRow("  olim ", " qosimov  ", "erkak", "Janob Olim Qosimov", DisplayName = "Ortiqcha bo'sh joylar")]
+    [DataRow("a", "b", "ayol", "Xonim A B", DisplayName = "Bitta harf")]
+    [DataRow("", "Valiyev", "erkak", "Ism yoki familiya yozilmagan", DisplayName = "Ism bo'sh")]
+    [DataRow("Ali", "   ", "erkak", "Ism yoki familiya yozilmagan", DisplayName = "Familiya faqat bo'sh joy")]
+    public void Rasmiy_ism(string ism, string familiya, string jins, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa40", ism, familiya, jins);
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(TaskRunner.Source("Vazifa40"), @"\?[^?;]*:"), "Kodda ternary operator (`shart ? a : b`) topilmadi.");
+        TaskRunner.Lines([javob], lines);
+    }
+}
