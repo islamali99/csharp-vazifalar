@@ -30,6 +30,10 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa20](vazifalar/Vazifa20) | Turni o'tkazish: cast va Convert | 3.11 |
 | [Vazifa21](vazifalar/Vazifa21) | BigInteger: katta faktorial | 3.12 |
 | [Vazifa22](vazifalar/Vazifa22) | Matn baytlarda: UTF-8 | 3.13 |
+| [Vazifa23](vazifalar/Vazifa23) | Funksiya yozish | 5.1 |
+| [Vazifa24](vazifalar/Vazifa24) | out va ref parametrlar | 5.2 |
+| [Vazifa25](vazifalar/Vazifa25) | O'z TryParse: manfiy sonlar bilan | 5.3 |
+| [Vazifa26](vazifalar/Vazifa26) | Bir qatordagi sonlar: LINQ | 5.4 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
