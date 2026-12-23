@@ -42,6 +42,10 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa32](vazifalar/Vazifa32) | Siqilgan matnni ochish | 6.6 |
 | [Vazifa33](vazifalar/Vazifa33) | Nechta palindrom bo'lak bor | 6.7 |
 | [Vazifa34](vazifalar/Vazifa34) | Overflow: checked va unchecked | 3.14 |
+| [Vazifa35](vazifalar/Vazifa35) | Kasr aniqligi | 3.15 |
+| [Vazifa36](vazifalar/Vazifa36) | Math: doira, uchburchak, qutilar | 3.16 |
+| [Vazifa37](vazifalar/Vazifa37) | Ikki summani tozalab qo'shish | 6.8 |
+| [Vazifa38](vazifalar/Vazifa38) | Alohida klass: xavfsiz ko'paytirish | 6.9 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

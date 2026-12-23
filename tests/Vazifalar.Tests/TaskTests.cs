@@ -38,7 +38,7 @@ public sealed class Vazifa03Tests
     {
         var lines = TaskRunner.Run("Vazifa03");
         var code = TaskRunner.Source("Vazifa03");
-        foreach (var name in new[] { "yosh", "sinf", "vazn", "tugilganYil", "maktabRaqami" })
+        foreach(var name in new[] { "yosh", "sinf", "vazn", "tugilganYil", "maktabRaqami" })
         {
             Assert.IsTrue(Regex.IsMatch(code, $@"\bint\s+{name}\b"),
                 $"`int {name}` topilmadi. Nom aynan shunday bo'lishi kerak (camelCase).");
@@ -160,7 +160,7 @@ public sealed class Vazifa11Tests
         var lines = TaskRunner.Run("Vazifa11");
         var code = TaskRunner.Source("Vazifa11");
         StringAssert.Contains(code, "\"Rasm.Oila.Yoz.JPG\"", "Kodni `string fayl = \"Rasm.Oila.Yoz.JPG\";` bilan boshlang.");
-        foreach (var method in new[] { "Contains", "StartsWith", "EndsWith", "IndexOf", "LastIndexOf", "OrdinalIgnoreCase" })
+        foreach(var method in new[] { "Contains", "StartsWith", "EndsWith", "IndexOf", "LastIndexOf", "OrdinalIgnoreCase" })
         {
             StringAssert.Contains(code, method, $"Kodda `{method}` topilmadi.");
         }
@@ -191,17 +191,17 @@ public sealed class Vazifa12Tests
     {
         var lines = TaskRunner.Run("Vazifa12");
         var code = TaskRunner.Source("Vazifa12");
-        foreach (var literal in new[] { "\"   aLiJoN   \"", "\"+998 90 123 45 67\"", "\"hisobot.dekabr.pdf\"" })
+        foreach(var literal in new[] { "\"   aLiJoN   \"", "\"+998 90 123 45 67\"", "\"hisobot.dekabr.pdf\"" })
         {
             StringAssert.Contains(code, literal, $"Kodda {literal} topilmadi. README'dagi 3 qator bilan boshlang.");
         }
 
-        foreach (var method in new[] { "Trim", "ToUpper", "ToLower", "Replace", "Substring", "Remove", "LastIndexOf" })
+        foreach(var method in new[] { "Trim", "ToUpper", "ToLower", "Replace", "Substring", "Remove", "LastIndexOf" })
         {
             StringAssert.Contains(code, method, $"Kodda `{method}` topilmadi.");
         }
 
-        foreach (var text in new[] { "ALIJON", "alijon", "998901234567" })
+        foreach(var text in new[] { "ALIJON", "alijon", "998901234567" })
         {
             Assert.IsFalse(code.Contains(text, StringComparison.Ordinal),
                 $"Kodda {text} qo'lda yozilgan. Natijani metodlar qaytarsin.");
@@ -237,12 +237,12 @@ public sealed class Vazifa13Tests
     {
         var lines = TaskRunner.Run("Vazifa13");
         var code = TaskRunner.Source("Vazifa13");
-        foreach (var literal in new[] { "\"17.12.2026\"", "\"olma, anor,  nok ,uzum\"", "\"Bugun  havo   juda yaxshi\"" })
+        foreach(var literal in new[] { "\"17.12.2026\"", "\"olma, anor,  nok ,uzum\"", "\"Bugun  havo   juda yaxshi\"" })
         {
             StringAssert.Contains(code, literal, $"Kodda {literal} topilmadi. README'dagi 3 qator bilan boshlang.");
         }
 
-        foreach (var word in new[] { "Split", "Join", "Length", "TrimEntries", "RemoveEmptyEntries" })
+        foreach(var word in new[] { "Split", "Join", "Length", "TrimEntries", "RemoveEmptyEntries" })
         {
             StringAssert.Contains(code, word, $"Kodda `{word}` topilmadi.");
         }
@@ -278,12 +278,12 @@ public sealed class Vazifa14Tests
     {
         var lines = TaskRunner.Run("Vazifa14");
         var code = TaskRunner.Source("Vazifa14");
-        foreach (var literal in new[] { "\"42\"", "\"Olma\"", "\"5000\"", "\"Admin\"", "\"admin\"", "\"Bobur\"", "\"Aziz\"" })
+        foreach(var literal in new[] { "\"42\"", "\"Olma\"", "\"5000\"", "\"Admin\"", "\"admin\"", "\"Bobur\"", "\"Aziz\"" })
         {
             StringAssert.Contains(code, literal, $"Kodda {literal} topilmadi. README'dagi 7 qator bilan boshlang.");
         }
 
-        foreach (var word in new[] { "PadLeft", "PadRight", "==", "Equals", "OrdinalIgnoreCase", "Compare", "CompareTo" })
+        foreach(var word in new[] { "PadLeft", "PadRight", "==", "Equals", "OrdinalIgnoreCase", "Compare", "CompareTo" })
         {
             StringAssert.Contains(code, word, $"Kodda `{word}` topilmadi.");
         }
@@ -318,14 +318,14 @@ public sealed class Vazifa15Tests
         var lines = TaskRunner.Run("Vazifa15");
         var code = TaskRunner.Source("Vazifa15");
         StringAssert.Contains(code, "\"olma,anor,nok\"", "Kodni `string xarid = \"olma,anor,nok\";` bilan boshlang.");
-        foreach (var word in new[] { "new StringBuilder", "Append(", "AppendLine", "Insert", "ToString", "Split", "for", "Length" })
+        foreach(var word in new[] { "new StringBuilder", "Append(", "AppendLine", "Insert", "ToString", "Split", "for", "Length" })
         {
             StringAssert.Contains(code, word, $"Kodda `{word}` topilmadi.");
         }
 
         Assert.AreEqual(1, Regex.Matches(code, @"Console\.Write").Count,
             "Console.Write faqat bir marta bo'lsin: hamma matnni StringBuilder yig'sin.");
-        foreach (var fruit in new[] { "olma", "anor", "nok" })
+        foreach(var fruit in new[] { "olma", "anor", "nok" })
         {
             Assert.AreEqual(1, Regex.Matches(code, fruit).Count,
                 $"Kodda {fruit} qo'lda yozilgan. Mevalarni Split bersin.");
@@ -374,7 +374,7 @@ public sealed class Vazifa17Tests
     {
         var lines = TaskRunner.Run("Vazifa17");
         var code = TaskRunner.Source("Vazifa17");
-        foreach (var (tur, net) in new[] { ("byte", "Byte"), ("short", "Int16"), ("long", "Int64") })
+        foreach(var (tur, net) in new[] { ("byte", "Byte"), ("short", "Int16"), ("long", "Int64") })
         {
             Assert.IsTrue(Regex.IsMatch(code, $@"\b({tur}|{net})\.MinValue\b"), $"Kodda `{tur}.MinValue` yo'q.");
             Assert.IsTrue(Regex.IsMatch(code, $@"\b({tur}|{net})\.MaxValue\b"), $"Kodda `{tur}.MaxValue` yo'q.");
@@ -387,7 +387,7 @@ public sealed class Vazifa17Tests
         Assert.IsTrue(Regex.IsMatch(code, @"byte\s+bayroqlar\s*=\s*0[bB][01_]+\s*;"),
             "Kodda `byte bayroqlar = 0b...;` yo'q (ikkilik literal).");
 
-        foreach (var son in new[] { "255", "32768", "32767", "9223372036854775808", "9223372036854775807" })
+        foreach(var son in new[] { "255", "32768", "32767", "9223372036854775808", "9223372036854775807" })
         {
             TaskRunner.NotHardcoded(code, son, "Diapazonni MinValue/MaxValue dan oling.");
         }
@@ -441,7 +441,7 @@ public sealed class Vazifa19Tests
         Assert.IsTrue(Regex.IsMatch(code, @"%"), "Kodda `%` topilmadi: ortib qolgan konfetni qoldiq bilan hisoblang.");
         Assert.IsTrue(Regex.IsMatch(code, @"\bdouble\b"), "Kodda `double` topilmadi.");
         Assert.IsTrue(Regex.IsMatch(code, @"\bdecimal\b"), "Kodda `decimal` topilmadi: pul uchun decimal kerak.");
-        foreach (var son in new[] { "12", "4.25", "13501.50", "13501.50M" })
+        foreach(var son in new[] { "12", "4.25", "13501.50", "13501.50M" })
         {
             TaskRunner.NotHardcoded(code, son, "Javobni dastur hisoblasin.");
         }
@@ -464,13 +464,13 @@ public sealed class Vazifa20Tests
     {
         var lines = TaskRunner.Run("Vazifa20");
         var code = TaskRunner.Source("Vazifa20");
-        foreach (var tur in new[] { "int", "byte", "char", "double" })
+        foreach(var tur in new[] { "int", "byte", "char", "double" })
         {
             Assert.IsTrue(Regex.IsMatch(code, $@"\(\s*{tur}\s*\)"), $"Kodda `({tur})` cast topilmadi.");
         }
 
         Assert.IsTrue(Regex.IsMatch(code, @"\bConvert\.ToInt32\b"), "Kodda `Convert.ToInt32` topilmadi.");
-        foreach (var son in new[] { "1999", "2000", "44", "3.5" })
+        foreach(var son in new[] { "1999", "2000", "44", "3.5" })
         {
             TaskRunner.NotHardcoded(code, son, "Javobni dastur hisoblasin.");
         }
@@ -799,7 +799,7 @@ public sealed class Vazifa34Tests
         Assert.IsTrue(Regex.IsMatch(code, @"\bunchecked\b"), "Kodda `unchecked` topilmadi.");
         Assert.IsTrue(Regex.IsMatch(code, @"\bchecked\b"), "Kodda `checked` topilmadi.");
         Assert.IsTrue(Regex.IsMatch(code, @"\(\s*byte\s*\)"), "Kodda `(byte)` cast topilmadi.");
-        foreach (var son in new[] { "2147483648", "2147483647", "4" })
+        foreach(var son in new[] { "2147483648", "2147483647", "4" })
         {
             TaskRunner.NotHardcoded(code, son, "Javobni dastur hisoblasin.");
         }
@@ -811,5 +811,93 @@ public sealed class Vazifa34Tests
             "Jon + 10: 4",
             "To'g'ri: 2147483648",
         ], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa35Tests
+{
+    [TestMethod]
+    [DataRow("0.1", "0.2", "double: 0.30000000000000004", "decimal: 0.3", DisplayName = "0.1 + 0.2")]
+    [DataRow("0.5", "0.25", "double: 0.75", "decimal: 0.75", DisplayName = "0.5 + 0.25")]
+    [DataRow("1.1", "2.2", "double: 3.3000000000000003", "decimal: 3.3", DisplayName = "1.1 + 2.2")]
+    public void Ikki_turda(string a, string b, string birinchi, string ikkinchi)
+    {
+        var lines = TaskRunner.Run("Vazifa35", a, b);
+        Assert.IsTrue(TaskRunner.Source("Vazifa35").Contains("InvariantCulture"), "Kodda `CultureInfo.InvariantCulture` topilmadi.");
+        TaskRunner.Lines([birinchi, ikkinchi], lines);
+    }
+
+    [TestMethod]
+    [DataRow("abc", "0.2", DisplayName = "Birinchisi xato")]
+    [DataRow("0.1", "", DisplayName = "Ikkinchisi bo'sh")]
+    public void Xato_matn(string a, string b)
+    {
+        TaskRunner.Lines(["Xato kiritildi"], TaskRunner.Run("Vazifa35", a, b));
+    }
+}
+
+[TestClass]
+public sealed class Vazifa36Tests
+{
+    [TestMethod]
+    [DataRow("5", "3", "4", "47", "78.54", "31.42", "5.00", "5", DisplayName = "Misol")]
+    [DataRow("2.5", "1", "1", "30", "19.63", "15.71", "1.41", "3", DisplayName = "Kasr radius, to'la qutilar")]
+    [DataRow("1", "6", "8", "1", "3.14", "6.28", "10.00", "1", DisplayName = "Bitta tuxum")]
+    public void Math_metodlari(
+        string radius, string a, string b, string tuxum, string yuza, string uzunlik, string gipotenuza, string quti)
+    {
+        var lines = TaskRunner.Run("Vazifa36", radius, a, b, tuxum);
+        var code = TaskRunner.Source("Vazifa36");
+        foreach(var nom in new[] { "Math.PI", "Math.Sqrt", "Math.Ceiling" })
+        {
+            Assert.IsTrue(code.Contains(nom), $"Kodda `{nom}` topilmadi.");
+        }
+
+        TaskRunner.Lines(
+        [
+            $"Yuza: {yuza}",
+            $"Uzunlik: {uzunlik}",
+            $"Gipotenuza: {gipotenuza}",
+            $"Qutilar: {quti}",
+        ], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa37Tests
+{
+    [TestMethod]
+    [DataRow("12 500 so'm", "7-000", "19500", DisplayName = "Misol")]
+    [DataRow("asdf<>fc", "15", "15", DisplayName = "Birinchisida raqam yo'q")]
+    [DataRow("", "---", "0", DisplayName = "Ikkalasida ham raqam yo'q")]
+    [DataRow("9 999 999 999 999 999 999 999", "1", "10000000000000000000000", DisplayName = "long ga sig'maydi")]
+    public void Tozalab_qoshish(string a, string b, string javob)
+    {
+        TaskRunner.Lines([javob], TaskRunner.Run("Vazifa37", a, b));
+    }
+}
+
+[TestClass]
+public sealed class Vazifa38Tests
+{
+    [TestMethod]
+    [DataRow(6, 7, true, 42, DisplayName = "Oddiy")]
+    [DataRow(100000, 100000, false, 0, DisplayName = "Katta")]
+    [DataRow(-100000, 100000, false, 0, DisplayName = "Juda kichik")]
+    [DataRow(-1, 1, true, -1, DisplayName = "Javobi -1")]
+    [DataRow(-2147483648, 1, true, -2147483648, DisplayName = "int.MinValue")]
+    public void Xavfsiz_kopaytirish(int a, int b, bool sigadi, int javob)
+    {
+        var lines = TaskRunner.Run("Vazifa38", a.ToString(), b.ToString());
+        TaskRunner.Lines([sigadi ? javob.ToString() : "Sig'madi"], lines);
+
+        var klass = System.Reflection.Assembly.Load("Vazifa38").GetType("Hisob")
+            ?? throw new AssertFailedException("`Hisob` klassi topilmadi: `Hisob.cs` faylida `public class Hisob` bo'lsin.");
+        var metod = klass.GetMethod("TryKopaytir", [typeof(int), typeof(int), typeof(int).MakeByRefType()])
+            ?? throw new AssertFailedException("`public bool TryKopaytir(int a, int b, out int natija)` metodi topilmadi.");
+        object?[] args = [a, b, null];
+        Assert.AreEqual(sigadi, metod.Invoke(Activator.CreateInstance(klass), args), "`TryKopaytir` qaytargan qiymat noto'g'ri.");
+        Assert.AreEqual(javob, args[2], "`natija` noto'g'ri.");
     }
 }
