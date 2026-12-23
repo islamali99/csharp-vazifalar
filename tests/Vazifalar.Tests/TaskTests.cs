@@ -787,3 +787,29 @@ internal static class Receipt
             "Oxirgi qator `Sana: dd.MM.yyyy` ko'rinishida bo'lishi kerak.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa34Tests
+{
+    [TestMethod]
+    public void Overflow_checked_unchecked()
+    {
+        var lines = TaskRunner.Run("Vazifa34");
+        var code = TaskRunner.Source("Vazifa34");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bunchecked\b"), "Kodda `unchecked` topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\bchecked\b"), "Kodda `checked` topilmadi.");
+        Assert.IsTrue(Regex.IsMatch(code, @"\(\s*byte\s*\)"), "Kodda `(byte)` cast topilmadi.");
+        foreach (var son in new[] { "2147483648", "2147483647", "4" })
+        {
+            TaskRunner.NotHardcoded(code, son, "Javobni dastur hisoblasin.");
+        }
+
+        TaskRunner.Lines(
+        [
+            "Max + 1: -2147483648",
+            "Min - 1: 2147483647",
+            "Jon + 10: 4",
+            "To'g'ri: 2147483648",
+        ], lines);
+    }
+}
