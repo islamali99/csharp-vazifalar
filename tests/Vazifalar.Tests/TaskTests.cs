@@ -3506,3 +3506,49 @@ public sealed class Vazifa142Tests
         }
     }
 }
+
+[TestClass]
+public sealed class Vazifa143Tests
+{
+    [TestMethod]
+    [DataRow("10|20|tamom", "<sonlar>|10|20|</sonlar>|Jami: 30", DisplayName = "README misoli")]
+    [DataRow("tamom", "<sonlar>|</sonlar>|Jami: 0", DisplayName = "Son yo'q")]
+    [DataRow("10|olma|5|tamom", "<sonlar>|10|</sonlar>|Xato: son emas", DisplayName = "Xato bo'lsa ham yopiladi")]
+    [DataRow("-7|3|tamom", "<sonlar>|-7|3|</sonlar>|Jami: -4", DisplayName = "Manfiy son")]
+    public void Sonlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa143", kirish.Split('|')));
+
+    [TestMethod]
+    public void BirMartaYopiladi()
+    {
+        TaskRunner.Run("Vazifa143", "tamom");
+        var tur = TaskRunner.Type("Vazifa143", "Teg", "class");
+        Assert.IsTrue(typeof(IDisposable).IsAssignableFrom(tur), "`Teg` `IDisposable` ni bajarsin.");
+        Assert.IsNotNull(tur.GetConstructor([typeof(string)]), "`public Teg(string nom)` konstruktori topilmadi.");
+
+        var oldingi = Console.Out;
+        StringWriter ekran = new();
+        try
+        {
+            Console.SetOut(ekran);
+            var teg = (IDisposable)Activator.CreateInstance(tur, "b")!;
+            teg.Dispose();
+            teg.Dispose();
+        }
+        finally
+        {
+            Console.SetOut(oldingi);
+        }
+
+        TaskRunner.Lines(["<b>", "</b>"], ekran.ToString().ReplaceLineEndings("\n").TrimEnd('\n').Split('\n'));
+    }
+
+    [TestMethod]
+    public void UsingBilan()
+    {
+        TaskRunner.Run("Vazifa143", "tamom");
+        var kod = TaskRunner.Source("Vazifa143");
+        TaskRunner.Has(kod, @"\busing\s*\(?\s*(var|Teg)\b", "`Program.cs` da tegni `using` bilan oching.");
+        Assert.DoesNotContain("Dispose", kod, "`Program.cs` da `Dispose` ni qo'lda chaqirmang, `using` o'zi chaqiradi.");
+    }
+}

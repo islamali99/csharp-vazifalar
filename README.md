@@ -150,6 +150,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa140](vazifalar/Vazifa140) | Papka hisoboti | 16.7 |
 | [Vazifa141](vazifalar/Vazifa141) | Buyruq natijasi | 16.9 |
 | [Vazifa142](vazifalar/Vazifa142) | Foiz hisobi | 16.11 |
+| [Vazifa143](vazifalar/Vazifa143) | Ochilib yopiladigan teg | 12.10 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
