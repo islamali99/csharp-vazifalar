@@ -70,6 +70,17 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa60](vazifalar/Vazifa60) | Svetofor | 8.11 |
 | [Vazifa61](vazifalar/Vazifa61) | Hafta kuni | 8.12 |
 | [Vazifa62](vazifalar/Vazifa62) | Foydalanuvchi ruxsatlari | 8.13 |
+| [Vazifa63](vazifalar/Vazifa63) | Har xil buyumlar | 8.14 |
+| [Vazifa64](vazifalar/Vazifa64) | Bugun qanday kun? | 8.15 |
+| [Vazifa65](vazifalar/Vazifa65) | Buyruqlar | 8.16 |
+| [Vazifa66](vazifalar/Vazifa66) | Talaba kartasi | 8.17 |
+| [Vazifa67](vazifalar/Vazifa67) | Kutubxona | 8.18 |
+| [Vazifa68](vazifalar/Vazifa68) | Robot yo'li | 8.19 |
+| [Vazifa69](vazifalar/Vazifa69) | Navbat | 8.20 |
+| [Vazifa70](vazifalar/Vazifa70) | Navbatni boshqarish | 8.21 |
+| [Vazifa71](vazifalar/Vazifa71) | Harorat jurnali | 8.22 |
+| [Vazifa72](vazifalar/Vazifa72) | Universal quti | 8.23 |
+| [Vazifa73](vazifalar/Vazifa73) | Bank hisoblari | 8.24 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
