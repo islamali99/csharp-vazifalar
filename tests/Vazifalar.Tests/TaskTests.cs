@@ -2320,3 +2320,34 @@ public sealed class Vazifa103Tests
         Assert.AreEqual("Xato parol, Xato parol, Bloklandi, Bloklandi", string.Join(", ", javoblar));
     }
 }
+
+[TestClass]
+public sealed class Vazifa104Tests
+{
+    [TestMethod]
+    [DataRow("oylik Ali 5000|soat Vali 40 30|sotuv Guli 2000 10000|tamom", "Ali: 5000|Vali: 1200|Guli: 3000|Jami: 9200", DisplayName = "README misoli")]
+    [DataRow("tamom", "Jami: 0", DisplayName = "Xodim yo'q")]
+    [DataRow("sotuv Guli 1000 95|tamom", "Guli: 1009|Jami: 1009", DisplayName = "Foiz butun son")]
+    [DataRow("soat Vali 0 30|oylik Ali 1|tamom", "Vali: 0|Ali: 1|Jami: 1")]
+    public void Maoshlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa104", kirish.Split('|')));
+
+    [TestMethod]
+    [DataRow("Oylikchi", new[] { 700 }, 700)]
+    [DataRow("Soatbay", new[] { 8, 25 }, 200)]
+    [DataRow("Sotuvchi", new[] { 500, 1000 }, 600)]
+    public void Abstrakt(string nom, int[] sonlar, int javob)
+    {
+        TaskRunner.Run("Vazifa104", "tamom");
+        var xodim = TaskRunner.Type("Vazifa104", "Xodim", "abstract class");
+        var bola = TaskRunner.Type("Vazifa104", nom, "class");
+        Assert.IsTrue(xodim.IsAbstract && xodim.IsClass, "`Xodim` `abstract class` bo'lsin.");
+        Assert.AreEqual(xodim, bola.BaseType, $"`{nom}` `Xodim` dan yasalsin.");
+        var maosh = xodim.GetMethod("Maosh");
+        Assert.IsTrue(maosh?.IsAbstract, "`Xodim` ichida `public abstract int Maosh()` bo'lsin.");
+        Assert.AreEqual(xodim, bola.GetMethod("Hisobot")?.DeclaringType, "`Hisobot` faqat `Xodim` ichida yozilsin.");
+        var obyekt = Activator.CreateInstance(bola, [.. sonlar.Cast<object>().Prepend("Sinov")]);
+        Assert.AreEqual(javob, xodim.GetMethod("Maosh")!.Invoke(obyekt, null));
+        Assert.AreEqual($"Sinov: {javob}", xodim.GetMethod("Hisobot")!.Invoke(obyekt, null));
+    }
+}

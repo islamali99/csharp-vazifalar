@@ -111,6 +111,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa101](vazifalar/Vazifa101) | Maxfiy hujjat | 12.4 |
 | [Vazifa102](vazifalar/Vazifa102) | Shakllar yuzasi | 12.5 |
 | [Vazifa103](vazifalar/Vazifa103) | Seyf | 12.6 |
+| [Vazifa104](vazifalar/Vazifa104) | Xodimlar maoshi | 12.7 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
