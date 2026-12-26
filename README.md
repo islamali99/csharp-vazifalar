@@ -112,6 +112,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa102](vazifalar/Vazifa102) | Shakllar yuzasi | 12.5 |
 | [Vazifa103](vazifalar/Vazifa103) | Seyf | 12.6 |
 | [Vazifa104](vazifalar/Vazifa104) | Xodimlar maoshi | 12.7 |
+| [Vazifa105](vazifalar/Vazifa105) | To'lov turlari | 12.8 |
+| [Vazifa106](vazifalar/Vazifa106) | Ikki hisobli hamyon | 12.9 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

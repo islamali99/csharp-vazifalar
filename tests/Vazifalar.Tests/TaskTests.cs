@@ -2351,3 +2351,61 @@ public sealed class Vazifa104Tests
         Assert.AreEqual($"Sinov: {javob}", xodim.GetMethod("Hisobot")!.Invoke(obyekt, null));
     }
 }
+
+[TestClass]
+public sealed class Vazifa105Tests
+{
+    [TestMethod]
+    [DataRow("naqd 5000|karta 5000|chet 10000|tamom", "Naqd: 5000|Karta: 5050|Chet karta: 10800|Komissiya: 850", DisplayName = "README misoli")]
+    [DataRow("tamom", "Komissiya: 0", DisplayName = "To'lov yo'q")]
+    [DataRow("karta 99|chet 50|tamom", "Karta: 99|Chet karta: 551|Komissiya: 501", DisplayName = "Mayda summa")]
+    [DataRow("karta 1000|karta 2000|naqd 1|tamom", "Karta: 1010|Karta: 2020|Naqd: 1|Komissiya: 30")]
+    public void Tolovlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa105", kirish.Split('|')));
+
+    [TestMethod]
+    [DataRow("Naqd", "Naqd", 0)]
+    [DataRow("Karta", "Karta", 20)]
+    [DataRow("ChetKarta", "Chet karta", 560)]
+    public void Kelishuv(string nom, string yozuv, int komissiya)
+    {
+        TaskRunner.Run("Vazifa105", "tamom");
+        var tolov = TaskRunner.Type("Vazifa105", "ITolov", "interface");
+        var tur = TaskRunner.Type("Vazifa105", nom, "class");
+        Assert.IsTrue(tolov.IsInterface, "`ITolov` `interface` bo'lsin.");
+        Assert.IsTrue(tolov.IsAssignableFrom(tur), $"`{nom}` `ITolov` ni bajarsin.");
+        Assert.AreEqual(typeof(object), tur.BaseType, $"`{nom}` boshqa classdan yasalmasin.");
+        var obyekt = Activator.CreateInstance(tur);
+        Assert.AreEqual(yozuv, tolov.GetProperty("Nom")?.GetValue(obyekt));
+        Assert.AreEqual(komissiya, tolov.GetMethod("Komissiya", [typeof(int)])?.Invoke(obyekt, [2000]));
+    }
+}
+
+[TestClass]
+public sealed class Vazifa106Tests
+{
+    [TestMethod]
+    [DataRow("som 5000|bonus 30|som 2000|tamom", "So'm: 7000|Bonus: 30", DisplayName = "README misoli")]
+    [DataRow("tamom", "So'm: 0|Bonus: 0", DisplayName = "Bo'sh hamyon")]
+    [DataRow("bonus 5|bonus 6|tamom", "So'm: 0|Bonus: 11", DisplayName = "Faqat bonus")]
+    public void Hisoblar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa106", kirish.Split('|')));
+
+    [TestMethod]
+    public void Explicit()
+    {
+        TaskRunner.Run("Vazifa106", "tamom");
+        var som = TaskRunner.Type("Vazifa106", "ISom", "interface");
+        var bonus = TaskRunner.Type("Vazifa106", "IBonus", "interface");
+        var hamyon = TaskRunner.Type("Vazifa106", "Hamyon", "class");
+        Assert.IsTrue(som.IsInterface && bonus.IsInterface, "`ISom` va `IBonus` `interface` bo'lsin.");
+        Assert.IsTrue(som.IsAssignableFrom(hamyon) && bonus.IsAssignableFrom(hamyon), "`Hamyon` ikkala interfaceni ham bajarsin.");
+        Assert.IsEmpty(hamyon.GetMember("Qoldiq"), "`Hamyon` da ochiq `Qoldiq` bo'lmasin, explicit yozing: `int ISom.Qoldiq`.");
+        Assert.IsEmpty(hamyon.GetMember("Qosh"), "`Hamyon` da ochiq `Qosh` bo'lmasin, explicit yozing: `void ISom.Qosh(int miqdor)`.");
+        var obyekt = Activator.CreateInstance(hamyon);
+        som.GetMethod("Qosh", [typeof(int)])?.Invoke(obyekt, [100]);
+        bonus.GetMethod("Qosh", [typeof(int)])?.Invoke(obyekt, [7]);
+        Assert.AreEqual(100, som.GetProperty("Qoldiq")?.GetValue(obyekt));
+        Assert.AreEqual(7, bonus.GetProperty("Qoldiq")?.GetValue(obyekt));
+    }
+}
