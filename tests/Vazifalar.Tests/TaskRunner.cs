@@ -25,27 +25,52 @@ internal static class TaskRunner
 
         var originalOut = Console.Out;
         var originalIn = Console.In;
-        var originalCulture = CultureInfo.CurrentCulture;
-        var output = new StringWriter();
+        var output = new LimitedWriter();
+        Exception? error = null;
+        // On its own thread: an endless loop must fail the test, not hang it.
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                // Same number format on every computer (1,234 not 1 234).
+                CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+                var args = entry.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
+                entry.Invoke(null, args);
+            }
+            catch(Exception e)
+            {
+                error = e is TargetInvocationException { InnerException: { } inner } ? inner : e;
+            }
+        })
+        {
+            IsBackground = true
+        };
+
         try
         {
-            // Same number format on every computer (1,234 not 1 234).
-            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             Console.SetOut(output);
-            Console.SetIn(new StringReader(string.Join("\n", input)));
-            var args = entry.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
-            entry.Invoke(null, args);
-        }
-        catch(TargetInvocationException e) when(e.InnerException is not null)
-        {
-            throw new AssertFailedException(
-                $"{project}: dastur xato bilan to'xtadi: {e.InnerException.GetType().Name}: {e.InnerException.Message}");
+            Console.SetIn(new LimitedReader(string.Join("\n", input)));
+            thread.Start();
+            if(!thread.Join(TimeSpan.FromSeconds(5)))
+            {
+                throw new AssertFailedException(Endless(project));
+            }
         }
         finally
         {
             Console.SetOut(originalOut);
             Console.SetIn(originalIn);
-            CultureInfo.CurrentCulture = originalCulture;
+        }
+
+        if(error is EndlessLoopException)
+        {
+            throw new AssertFailedException(Endless(project));
+        }
+
+        if(error is not null)
+        {
+            throw new AssertFailedException(
+                $"{project}: dastur xato bilan to'xtadi: {error.GetType().Name}: {error.Message}");
         }
 
         var text = output.ToString().Replace("\r\n", "\n").TrimEnd('\n');
@@ -55,6 +80,61 @@ internal static class TaskRunner
         }
 
         return text.Length == 0 ? [] : text.Split('\n');
+    }
+
+    private static string Endless(string project)
+        => $"{project}: sikl to'xtamayapti (cheksiz sikl). Shartni va qadamni tekshiring.";
+
+    private sealed class EndlessLoopException : Exception;
+
+    /// <summary>Stops a program that prints without end.</summary>
+    private sealed class LimitedWriter : StringWriter
+    {
+        private const int MaxLength = 1_000_000;
+
+        public override void Write(char value)
+        {
+            Check();
+            base.Write(value);
+        }
+
+        public override void Write(char[] buffer, int index, int count)
+        {
+            Check();
+            base.Write(buffer, index, count);
+        }
+
+        public override void Write(string? value)
+        {
+            Check();
+            base.Write(value);
+        }
+
+        private void Check()
+        {
+            if(GetStringBuilder().Length > MaxLength)
+            {
+                throw new EndlessLoopException();
+            }
+        }
+    }
+
+    /// <summary>Stops a program that keeps asking for input after it has ended.</summary>
+    private sealed class LimitedReader(string text) : StringReader(text)
+    {
+        private const int MaxEmptyReads = 1_000;
+        private int emptyReads;
+
+        public override string? ReadLine()
+        {
+            var line = base.ReadLine();
+            if(line is null && ++emptyReads > MaxEmptyReads)
+            {
+                throw new EndlessLoopException();
+            }
+
+            return line;
+        }
     }
 
     public static string Source(string project)
