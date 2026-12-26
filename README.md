@@ -141,6 +141,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa131](vazifalar/Vazifa131) | Robotning izi | 15.10 |
 | [Vazifa132](vazifalar/Vazifa132) | Telefon daftari | 15.11 |
 | [Vazifa133](vazifalar/Vazifa133) | Harorat kundaligi | 8.27 |
+| [Vazifa134](vazifalar/Vazifa134) | Eski ombor | 15.12 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
