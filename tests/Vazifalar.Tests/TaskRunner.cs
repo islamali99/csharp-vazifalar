@@ -137,7 +137,7 @@ internal static class TaskRunner
         }
     }
 
-    public static string Source(string project)
+    public static string Source(string project, string file = "Program.cs")
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while(dir is not null && !File.Exists(Path.Combine(dir.FullName, "CSharpVazifalar.slnx")))
@@ -150,7 +150,7 @@ internal static class TaskRunner
             throw new AssertFailedException("Repo papkasi topilmadi.");
         }
 
-        var code = File.ReadAllText(Path.Combine(dir.FullName, "vazifalar", project, "Program.cs"));
+        var code = File.ReadAllText(Path.Combine(dir.FullName, "vazifalar", project, file));
         // Drop comments so that words inside them are not counted as code.
         return Regex.Replace(code, @"//.*?$|/\*.*?\*/", "", RegexOptions.Multiline | RegexOptions.Singleline);
     }
