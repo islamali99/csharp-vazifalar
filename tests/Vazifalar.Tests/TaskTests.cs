@@ -1632,3 +1632,144 @@ public sealed class Vazifa73Tests
         TaskRunner.Lines(javob.Split('|'), lines);
     }
 }
+
+[TestClass]
+public sealed class Vazifa74Tests
+{
+    [TestMethod]
+    [DataRow("Ali  ila", "2", "True", "A.I.", DisplayName = "Ortiqcha bo'sh joy, katta harf")]
+    [DataRow("Alisher Navoiy", "2", "False", "A.N.")]
+    [DataRow("kiyik", "1", "True", "K.")]
+    [DataRow(" men seni kutdim ", "3", "False", "M.S.K.")]
+    public void Matnlar(string matn, string soni, string palindrom, string harflar)
+    {
+        var lines = TaskRunner.Run("Vazifa74", matn);
+        var tur = TaskRunner.Type("Vazifa74", "Matnlar", "static class");
+        foreach(var nom in new[] { "SozlarSoni", "Palindrommi", "BoshHarflar" })
+        {
+            var metod = tur.GetMethod(nom, [typeof(string)]);
+            Assert.IsNotNull(metod, $"`public static ... {nom}(this string matn)` topilmadi.");
+            Assert.IsTrue(metod.IsDefined(typeof(System.Runtime.CompilerServices.ExtensionAttribute), false),
+                $"`{nom}` extension emas: birinchi parametr oldiga `this` yozing.");
+        }
+
+        Assert.IsFalse(TaskRunner.Source("Vazifa74").Contains("Matnlar."), "Metodlarni nuqta bilan chaqiring: `matn.SozlarSoni()`.");
+        TaskRunner.Lines([$"So'zlar: {soni}", $"Palindrom: {palindrom}", $"Bosh harflar: {harflar}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa75Tests
+{
+    [TestMethod]
+    [Timeout(10000)]
+    [DataRow("qosh 1000|ol 300|foiz 10|ol 5000|qosh -5|tamom", "Pul: 1000|Pul: 700|Pul: 770|Pul yetmaydi|Xato summa", DisplayName = "README misoli")]
+    [DataRow("ol 1|qosh 5|ol 5|ol 0|tamom", "Pul yetmaydi|Pul: 5|Pul: 0|Xato summa", DisplayName = "Hammasini olish")]
+    [DataRow("qosh 99|foiz 10|ol -1|tamom", "Pul: 99|Pul: 108|Xato summa", DisplayName = "Foiz butun son")]
+    public void Suhbat(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa75", kirish.Split('|')));
+
+    [TestMethod]
+    public void Kim_kora_oladi()
+    {
+        TaskRunner.Run("Vazifa75", "tamom");
+        var hisob = TaskRunner.Type("Vazifa75", "Hisob", "class");
+        var omonat = TaskRunner.Type("Vazifa75", "Omonat", "class");
+        Assert.AreEqual(hisob, omonat.BaseType, "`Omonat` `Hisob` dan yasalsin: `public class Omonat : Hisob`.");
+        Assert.IsEmpty(hisob.GetFields(), "`Hisob` ichida ochiq field bo'lmasin.");
+        var pul = hisob.GetProperty("Pul");
+        Assert.IsNotNull(pul, "`public int Pul` topilmadi.");
+        Assert.IsTrue(pul.GetMethod?.IsPublic, "`Pul` ni hamma o'qiy olsin.");
+        Assert.IsTrue(pul.SetMethod?.IsFamily, "`Pul` ni faqat `Hisob` va undan yasalganlar o'zgartirsin.");
+        Assert.AreEqual(omonat, omonat.GetMethod("Foiz", [typeof(int)])?.DeclaringType, "`Foiz` `Omonat` ichida bo'lsin.");
+
+        var obyekt = Activator.CreateInstance(hisob);
+        Assert.AreEqual(false, hisob.GetMethod("Qosh")?.Invoke(obyekt, [0]), "`Qosh(0)` `false` qaytarsin.");
+        Assert.AreEqual(true, hisob.GetMethod("Qosh")?.Invoke(obyekt, [50]), "`Qosh(50)` `true` qaytarsin.");
+        Assert.AreEqual(false, hisob.GetMethod("Ol")?.Invoke(obyekt, [-5]), "`Ol(-5)` `false` qaytarsin.");
+        Assert.AreEqual(false, hisob.GetMethod("Ol")?.Invoke(obyekt, [51]), "Pul yetmasa, `Ol` `false` qaytarsin.");
+        Assert.AreEqual(50, pul.GetValue(obyekt), "Rad etilgan amaldan keyin `Pul` o'zgarmasin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa76Tests
+{
+    [TestMethod]
+    [DataRow("1 2 3 4 5", "2", "3 4 5 1 2", "2")]
+    [DataRow("7 8 9", "4", "8 9 7", "7", DisplayName = "k uzunlikdan katta")]
+    [DataRow("7 8 9", "0", "7 8 9", "9")]
+    [DataRow("7 8 9", "3", "7 8 9", "9", DisplayName = "k uzunlikka teng")]
+    [DataRow("5", "100", "5", "5", DisplayName = "Bitta son")]
+    public void Surish(string sonlar, string k, string javob, string oxirgisi)
+    {
+        var lines = TaskRunner.Run("Vazifa76", sonlar, k);
+        var code = TaskRunner.Source("Vazifa76");
+        TaskRunner.Has(code, @"[\[,]\s*\.\.\s*[\w(]", "Yangi massivni `..` bilan yig'ing: `[.. birinchisi, .. ikkinchisi]`.");
+        TaskRunner.Has(code, @"\[\s*\^\s*1\s*\]", "Oxirgi sonni `^1` bilan oling.");
+        TaskRunner.Lines([javob, $"Oxirgisi: {oxirgisi}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa77Tests
+{
+    [TestMethod]
+    [DataRow("3 1 2", "1 2 3", "2 1 3")]
+    [DataRow("5", "5", "5", DisplayName = "Bitta son")]
+    [DataRow("-1 10 -20 10", "-20 -1 10 10", "10 10 -20 -1")]
+    [DataRow("1 2", "1 2", "2 1")]
+    public void Asli_ozgarmaydi(string asl, string tartiblangan, string almashgan)
+    {
+        var lines = TaskRunner.Run("Vazifa77", asl);
+        var tur = TaskRunner.Type("Vazifa77", "Massivlar", "static class");
+        int[] a = [4, 3, 9];
+        var yangi = tur.GetMethod("Tartiblangan", [typeof(int[])])?.Invoke(null, [a]) as int[];
+        CollectionAssert.AreEqual(new[] { 3, 4, 9 }, yangi, "`Tartiblangan` o'sish tartibidagi massiv qaytarsin.");
+        CollectionAssert.AreEqual(new[] { 4, 3, 9 }, a, "`Tartiblangan` berilgan massivni o'zgartirmasin.");
+        tur.GetMethod("Almashtir", [typeof(int[]), typeof(int), typeof(int)])?.Invoke(null, [a, 1, 2]);
+        CollectionAssert.AreEqual(new[] { 4, 9, 3 }, a, "`Almashtir` massivning o'zini o'zgartirsin.");
+        TaskRunner.Lines([$"Tartiblangan: {tartiblangan}", $"Asl: {asl}", $"Almashgan: {almashgan}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa78Tests
+{
+    [TestMethod]
+    [DataRow("2 3|1 2 3|4 5 6", "1-qator: 6|2-qator: 15|1-ustun: 5|2-ustun: 7|3-ustun: 9")]
+    [DataRow("3 1|5|6|7", "1-qator: 5|2-qator: 6|3-qator: 7|1-ustun: 18", DisplayName = "Qatorlari ko'p")]
+    [DataRow("1 1|-4", "1-qator: -4|1-ustun: -4")]
+    [DataRow("2 2|0 1|1 0", "1-qator: 1|2-qator: 1|1-ustun: 1|2-ustun: 1")]
+    public void Yigindilar(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa78", kirish.Split('|'));
+        var code = TaskRunner.Source("Vazifa78");
+        TaskRunner.Has(code, @"\bint\s*\[\s*(,|\w[^\]]*,)", "Jadvalni `int[,]` da saqlang.");
+        TaskRunner.Has(code, @"\.GetLength\(", "O'lchamlarni `GetLength` dan oling.");
+        TaskRunner.Lines(javob.Split('|'), lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa79Tests
+{
+    [TestMethod]
+    [DataRow("1", "1")]
+    [DataRow("2", "1|1 1")]
+    [DataRow("5", "1|1 1|1 2 1|1 3 3 1|1 4 6 4 1")]
+    public void Paskal(string n, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa79", n);
+        TaskRunner.Has(TaskRunner.Source("Vazifa79"), @"\bint\s*\[[^\]]*\]\s*\[\s*\]", "Uchburchakni `int[][]` da saqlang.");
+        TaskRunner.Lines(javob.Split('|'), lines);
+    }
+
+    [TestMethod]
+    public void Yigirmata_qator()
+    {
+        var lines = TaskRunner.Run("Vazifa79", "20");
+        Assert.HasCount(20, lines, "20 ta qator bo'lsin.");
+        Assert.AreEqual("1 19 171 969 3876 11628 27132 50388 75582 92378 92378 75582 50388 27132 11628 3876 969 171 19 1", lines[19]);
+    }
+}
