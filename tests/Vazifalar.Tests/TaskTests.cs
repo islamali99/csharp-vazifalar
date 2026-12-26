@@ -1210,3 +1210,178 @@ public sealed class Vazifa53Tests
         TaskRunner.Lines([$"{eni * boyi}", $"{eni * eni}", "1"], lines);
     }
 }
+
+[TestClass]
+public sealed class Vazifa54Tests
+{
+    [TestMethod]
+    [DataRow("O'tkan kunlar", 400)]
+    [DataRow("Alpomish", 1)]
+    [DataRow("Clean Code", 464)]
+    public void Kitob_matni(string nomi, int bet)
+    {
+        var lines = TaskRunner.Run("Vazifa54", nomi, $"{bet}");
+        var tur = TaskRunner.Struct("Vazifa54", "Kitob");
+        Assert.AreEqual(tur, tur.GetMethod("ToString", [])?.DeclaringType, "`Kitob` ichida `public override string ToString()` topilmadi.");
+        var kitob = Activator.CreateInstance(tur);
+        Assert.IsNotNull(tur.GetProperty("Nomi"), "`public string Nomi { get; set; }` topilmadi.");
+        Assert.IsNotNull(tur.GetProperty("Bet"), "`public int Bet { get; set; }` topilmadi.");
+        tur.GetProperty("Nomi")!.SetValue(kitob, nomi);
+        tur.GetProperty("Bet")!.SetValue(kitob, bet);
+        Assert.AreEqual($"{nomi}, {bet} bet", kitob?.ToString(), "`ToString` boshqa matn qaytardi. `override` unutilmadimi?");
+        TaskRunner.Lines([$"{nomi}, {bet} bet", $"Javonda: {nomi}, {bet} bet"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa55Tests
+{
+    [TestMethod]
+    [DataRow(50000, 20, 40000, DisplayName = "Oddiy")]
+    [DataRow(12000, 0, 12000, DisplayName = "Chegirma yo'q")]
+    [DataRow(8000, 100, 0, DisplayName = "Tekin")]
+    [DataRow(300, 5, 285, DisplayName = "Kichik narx")]
+    public void Chegirma(int som, int foiz, int yangi)
+    {
+        var lines = TaskRunner.Run("Vazifa55", $"{som}", $"{foiz}");
+        var tur = TaskRunner.Struct("Vazifa55", "Narx");
+        Assert.IsTrue(tur.IsDefined(typeof(System.Runtime.CompilerServices.IsReadOnlyAttribute), false), "`Narx` `public readonly struct` bo'lsin.");
+        Assert.IsNotNull(tur.GetConstructor([typeof(int)]), "`Narx(int som)` konstruktori topilmadi.");
+        var narx = Activator.CreateInstance(tur, som);
+        var metod = tur.GetMethod("Chegirma", [typeof(int)]);
+        Assert.AreEqual(tur, metod?.ReturnType, "`public Narx Chegirma(int foiz)` topilmadi.");
+        Assert.AreEqual(yangi, tur.GetProperty("Som")?.GetValue(metod!.Invoke(narx, [foiz])), "`Chegirma` noto'g'ri narx qaytardi.");
+        TaskRunner.Lines([$"{som} so'm", $"{yangi} so'm", $"{som} so'm"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa56Tests
+{
+    [TestMethod]
+    [DataRow("3 4 0 0 6", "5.00", true, DisplayName = "Ichida")]
+    [DataRow("3 4 0 0 5", "5.00", false, DisplayName = "Aynan chegarada")]
+    [DataRow("1 1 3 4 3", "3.61", false, DisplayName = "Tashqarida")]
+    [DataRow("-5 1 1 1 8", "6.00", true, DisplayName = "Manfiy koordinata")]
+    [DataRow("0 0 0 0 1", "0.00", true, DisplayName = "Markazning o'zi")]
+    public void Nuqta_va_doira(string sonlar, string masofa, bool ichida)
+    {
+        var lines = TaskRunner.Run("Vazifa56", sonlar.Split(' '));
+        var nuqta = TaskRunner.Struct("Vazifa56", "Nuqta");
+        var aylana = TaskRunner.Struct("Vazifa56", "Aylana");
+        Assert.AreEqual(typeof(double), nuqta.GetMethod("Masofa", [nuqta])?.ReturnType, "`public double Masofa(Nuqta boshqa)` topilmadi.");
+        Assert.AreEqual(typeof(bool), aylana.GetMethod("Ichida", [nuqta])?.ReturnType, "`public bool Ichida(Nuqta n)` topilmadi.");
+        TaskRunner.Lines([$"Masofa: {masofa}", $"Ichida: {ichida}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa57Tests
+{
+    [TestMethod]
+    [DataRow("2|0 0|3|0 3 5|10 0 4|0 -2 2|5 5|1|0 0 3", "2|Internet yo'q", DisplayName = "README misoli")]
+    [DataRow("1|3 4|1|0 0 5", "1", DisplayName = "Aynan chegarada")]
+    [DataRow("1|0  0|2| 1 1   9|2 2 9 ", "2", DisplayName = "Ortiqcha bo'sh joy")]
+    [DataRow("3|-1000 -1000|1|1000 1000 1000|0 0|1|0 0 1|7 7|2|7 7 1|7 8 1", "Internet yo'q|1|2", DisplayName = "Uchta test")]
+    public void Nechta_router(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa57", kirish.Split('|')));
+}
+
+[TestClass]
+public sealed class Vazifa58Tests
+{
+    [TestMethod]
+    public void Ikki_xil_olcham()
+    {
+        var lines = TaskRunner.Run("Vazifa58");
+        var code = TaskRunner.Source("Vazifa58");
+        TaskRunner.NotHardcoded(code, "24", "O'lchamni `Unsafe.SizeOf` bilan oling.");
+        TaskRunner.NotHardcoded(code, "16", "O'lchamni `Unsafe.SizeOf` bilan oling.");
+        Tekshir("Keng", 24);
+        Tekshir("Ixcham", 16);
+        TaskRunner.Lines(["Keng: 24", "Ixcham: 16"], lines);
+    }
+
+    private static void Tekshir(string nom, int olcham)
+    {
+        var tur = TaskRunner.Struct("Vazifa58", nom);
+        var fieldlar = tur.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+            .Select(f => f.FieldType.Name).Order();
+        Assert.AreEqual("Boolean, Boolean, Int64", string.Join(", ", fieldlar), $"`{nom}` ichida ikkita `bool` va bitta `long` bo'lsin.");
+        var haqiqiy = typeof(System.Runtime.CompilerServices.Unsafe).GetMethod("SizeOf")!.MakeGenericMethod(tur).Invoke(null, null);
+        Assert.AreEqual(olcham, haqiqiy, $"`{nom}` {olcham} bayt bo'lishi kerak. Fieldlar tartibini almashtirib ko'ring.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa59Tests
+{
+    [TestMethod]
+    [DataRow("Olim|Karim|Aziz", "Aziz -> Karim -> Olim")]
+    [DataRow("Olim", "Olim")]
+    [DataRow("A|B|C|D|E", "E -> D -> C -> B -> A")]
+    public void Otalar_zanjiri(string ismlar, string javob)
+    {
+        var ism = ismlar.Split('|');
+        var lines = TaskRunner.Run("Vazifa59", [$"{ism.Length}", .. ism]);
+        var tur = TaskRunner.Type("Vazifa59", "Odam", "class");
+        Assert.IsTrue(tur.IsClass, "`Odam` `class` bo'lsin: `struct` o'zini ichida saqlay olmaydi.");
+        Assert.AreEqual(tur, tur.GetProperty("Ota")?.PropertyType, "`public Odam? Ota { get; set; }` topilmadi.");
+        Assert.IsFalse(TaskRunner.Source("Vazifa59").Contains("Reverse", StringComparison.Ordinal), "`Reverse` ishlatmang, `Ota` orqali yuring.");
+        TaskRunner.Lines([javob], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa60Tests
+{
+    [TestMethod]
+    [DataRow("0", "Qizil: to'xtang")]
+    [DataRow("1", "Sariq: tayyorlaning")]
+    [DataRow("2", "Yashil: yuring")]
+    [DataRow("7", "Bunday chiroq yo'q")]
+    [DataRow("-1", "Bunday chiroq yo'q")]
+    public void Svetofor(string son, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa60", son);
+        TaskRunner.Variants("Vazifa60", "Chiroq", "Qizil=0, Sariq=1, Yashil=2");
+        StringAssert.Contains(TaskRunner.Source("Vazifa60"), "Chiroq.", "Shartlarda `Chiroq.Qizil` kabi nomlarni ishlating.");
+        TaskRunner.Lines([javob], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa61Tests
+{
+    [TestMethod]
+    [DataRow("juma", "Juma: ish kuni")]
+    [DataRow("SHANBA", "Shanba: dam olish kuni")]
+    [DataRow("Yakshanba", "Yakshanba: dam olish kuni")]
+    [DataRow("dushanba", "Dushanba: ish kuni")]
+    [DataRow("salom", "Bunday kun yo'q")]
+    [DataRow("50", "Bunday kun yo'q")]
+    [DataRow("", "Bunday kun yo'q")]
+    public void Hafta_kuni(string matn, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa61", matn);
+        TaskRunner.Variants("Vazifa61", "Kun", "Dushanba, Seshanba, Chorshanba, Payshanba, Juma, Shanba, Yakshanba");
+        TaskRunner.Lines([javob], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa62Tests
+{
+    [TestMethod]
+    [DataRow("ha", "yo'q", "ha", "Oqish, Ochirish", 5, false, "Ochirish")]
+    [DataRow("ha", "ha", "ha", "Oqish, Yozish, Ochirish", 7, true, "Yozish, Ochirish")]
+    [DataRow("yo'q", "ha", "yo'q", "Yozish", 2, true, "Yozish")]
+    [DataRow("yo'q", "yo'q", "yo'q", "Yoq", 0, false, "Yoq")]
+    public void Ruxsatlar(string oqish, string yozish, string ochirish, string hammasi, int son, bool yozadi, string qoldi)
+    {
+        var lines = TaskRunner.Run("Vazifa62", oqish, yozish, ochirish);
+        var tur = TaskRunner.Variants("Vazifa62", "Ruxsat", "Yoq=0, Oqish=1, Yozish=2, Ochirish=4");
+        Assert.IsTrue(tur.IsDefined(typeof(FlagsAttribute), false), "`enum` tepasida `[Flags]` yo'q.");
+        TaskRunner.Lines([$"Ruxsatlar: {hammasi}", $"Son: {son}", $"Yozish bormi: {yozadi}", $"Oqishsiz: {qoldi}"], lines);
+    }
+}

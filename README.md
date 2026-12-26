@@ -61,6 +61,15 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa51](vazifalar/Vazifa51) | Bank hisobi | 8.2 |
 | [Vazifa52](vazifalar/Vazifa52) | Talabaning bali | 8.3 |
 | [Vazifa53](vazifalar/Vazifa53) | To'g'ri to'rtburchak | 8.4 |
+| [Vazifa54](vazifalar/Vazifa54) | Kitob o'zini tanishtiradi | 8.5 |
+| [Vazifa55](vazifalar/Vazifa55) | Chegirma | 8.6 |
+| [Vazifa56](vazifalar/Vazifa56) | Nuqta doira ichidami? | 8.7 |
+| [Vazifa57](vazifalar/Vazifa57) | Wi-Fi | 8.8 |
+| [Vazifa58](vazifalar/Vazifa58) | Bir xil ma'lumot, ikki xil o'lcham | 8.9 |
+| [Vazifa59](vazifalar/Vazifa59) | Shajara | 8.10 |
+| [Vazifa60](vazifalar/Vazifa60) | Svetofor | 8.11 |
+| [Vazifa61](vazifalar/Vazifa61) | Hafta kuni | 8.12 |
+| [Vazifa62](vazifalar/Vazifa62) | Foydalanuvchi ruxsatlari | 8.13 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

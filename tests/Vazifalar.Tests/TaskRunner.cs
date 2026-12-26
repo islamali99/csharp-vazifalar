@@ -71,9 +71,24 @@ internal static class TaskRunner
     /// <summary>The student's own struct, declared without a namespace.</summary>
     public static Type Struct(string project, string name)
     {
-        var type = Assembly.Load(project).GetType(name)
-            ?? throw new AssertFailedException($"`{name}` topilmadi: `{name}.cs` faylida `public struct {name}` bo'lsin.");
+        var type = Type(project, name, "struct");
         Assert.IsTrue(type.IsValueType, $"`{name}` `class` emas, `struct` bo'lsin.");
+        return type;
+    }
+
+    /// <summary>Any type of the student's project, declared without a namespace.</summary>
+    public static Type Type(string project, string name, string kind)
+        => Assembly.Load(project).GetType(name)
+            ?? throw new AssertFailedException($"`{name}` topilmadi: `{name}.cs` faylida `public {kind} {name}` bo'lsin, `namespace` yozmang.");
+
+    /// <summary>Checks the names of the student's enum and, when written as Name=1, their numbers.</summary>
+    public static Type Variants(string project, string name, string expected)
+    {
+        var type = Type(project, name, "enum");
+        Assert.IsTrue(type.IsEnum, $"`{name}` `enum` bo'lsin.");
+        var numbers = expected.Contains('=');
+        var actual = Enum.GetValues(type).Cast<object>().Select(v => numbers ? $"{v}={Convert.ToInt32(v)}" : $"{v}");
+        Assert.AreEqual(expected, string.Join(", ", actual), $"`{name}` variantlari boshqacha.");
         return type;
     }
 
