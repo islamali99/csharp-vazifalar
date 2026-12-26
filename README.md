@@ -114,6 +114,12 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa104](vazifalar/Vazifa104) | Xodimlar maoshi | 12.7 |
 | [Vazifa105](vazifalar/Vazifa105) | To'lov turlari | 12.8 |
 | [Vazifa106](vazifalar/Vazifa106) | Ikki hisobli hamyon | 12.9 |
+| [Vazifa107](vazifalar/Vazifa107) | Kalkulyator | 13.1 |
+| [Vazifa108](vazifalar/Vazifa108) | Obunachilar | 13.2 |
+| [Vazifa109](vazifalar/Vazifa109) | Narx qoidalari | 13.3 |
+| [Vazifa110](vazifalar/Vazifa110) | Yig'indi va takrorlash | 13.4 |
+| [Vazifa111](vazifalar/Vazifa111) | O'z filtringiz | 13.5 |
+| [Vazifa112](vazifalar/Vazifa112) | O'z Select ingiz | 13.6 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
