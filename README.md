@@ -81,6 +81,12 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa71](vazifalar/Vazifa71) | Harorat jurnali | 8.22 |
 | [Vazifa72](vazifalar/Vazifa72) | Universal quti | 8.23 |
 | [Vazifa73](vazifalar/Vazifa73) | Bank hisoblari | 8.24 |
+| [Vazifa74](vazifalar/Vazifa74) | Matn yordamchilari | 8.25 |
+| [Vazifa75](vazifalar/Vazifa75) | Omonat hisobi | 8.26 |
+| [Vazifa76](vazifalar/Vazifa76) | Navbatni surish | 9.1 |
+| [Vazifa77](vazifalar/Vazifa77) | Asli o'zgarmasin | 9.2 |
+| [Vazifa78](vazifalar/Vazifa78) | Sinf jurnali | 9.3 |
+| [Vazifa79](vazifalar/Vazifa79) | Paskal uchburchagi | 9.4 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
