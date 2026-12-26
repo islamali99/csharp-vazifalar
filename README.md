@@ -135,6 +135,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa125](vazifalar/Vazifa125) | Eng yaqin do'kon | 15.5 |
 | [Vazifa126](vazifalar/Vazifa126) | Joyida birlashtirish | 15.6 |
 | [Vazifa127](vazifalar/Vazifa127) | Yo'qolgan bilet | 15.7 |
+| [Vazifa128](vazifalar/Vazifa128) | Rasmni buramiz | 15.8 |
+| [Vazifa129](vazifalar/Vazifa129) | Sehrli kvadrat | 15.8 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
