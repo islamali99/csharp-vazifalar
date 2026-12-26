@@ -97,6 +97,14 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa87](vazifalar/Vazifa87) | Kassa | 10.8 |
 | [Vazifa88](vazifalar/Vazifa88) | Robot | 10.9 |
 | [Vazifa89](vazifalar/Vazifa89) | Armstrong sonlari | 10.9 |
+| [Vazifa90](vazifalar/Vazifa90) | So'zlar hisobi | 9.5 |
+| [Vazifa91](vazifalar/Vazifa91) | Eng kichigi va tartibi | 9.6 |
+| [Vazifa92](vazifalar/Vazifa92) | Takrorsiz | 9.6 |
+| [Vazifa93](vazifalar/Vazifa93) | Cho'qqi | 9.6 |
+| [Vazifa94](vazifalar/Vazifa94) | Juftlar oldinda | 9.7 |
+| [Vazifa95](vazifalar/Vazifa95) | Ishlar ro'yxati | 9.8 |
+| [Vazifa96](vazifalar/Vazifa96) | Eng katta farq | 9.9 |
+| [Vazifa97](vazifalar/Vazifa97) | Manzil yasash | 11.13 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
