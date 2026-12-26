@@ -1,3 +1,4 @@
+| [Vazifa98](vazifalar/Vazifa98) | Ikki jangchi | 12.1 |
 # C# va .NET kursi: uyga vazifalar
 
 Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Siz kodni yozasiz, testlar esa dasturingiz ekranga to'g'ri natija chiqarganini avtomatik tekshiradi.
@@ -105,6 +106,11 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa95](vazifalar/Vazifa95) | Ishlar ro'yxati | 9.8 |
 | [Vazifa96](vazifalar/Vazifa96) | Eng katta farq | 9.9 |
 | [Vazifa97](vazifalar/Vazifa97) | Manzil yasash | 11.13 |
+| [Vazifa99](vazifalar/Vazifa99) | Maktabdagi odamlar | 12.2 |
+| [Vazifa100](vazifalar/Vazifa100) | Avtopark | 12.3 |
+| [Vazifa101](vazifalar/Vazifa101) | Maxfiy hujjat | 12.4 |
+| [Vazifa102](vazifalar/Vazifa102) | Shakllar yuzasi | 12.5 |
+| [Vazifa103](vazifalar/Vazifa103) | Seyf | 12.6 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
