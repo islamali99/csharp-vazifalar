@@ -3042,3 +3042,93 @@ public sealed class Vazifa129Tests
         Assert.AreEqual(false, metod.Invoke(null, [new int[,] { { 1, 1 }, { 1, 1 }, { 1, 1 } }]), "3 x 2 jadval kvadrat emas.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa130Tests
+{
+    [TestMethod]
+    [DataRow("Ali Vali Gani Ali", "Gani Lola Ali", "Ikkalasi: Ali Gani|Faqat futbol: Vali|Bittasi: 2|Jami: 4", DisplayName = "README misoli")]
+    [DataRow("Zuhra Bek", "Olim", "Ikkalasi: yo'q|Faqat futbol: Bek Zuhra|Bittasi: 3|Jami: 3", DisplayName = "Umumiy bola yo'q")]
+    [DataRow("Olim Bek", "Bek Olim Bek", "Ikkalasi: Bek Olim|Faqat futbol: yo'q|Bittasi: 0|Jami: 2", DisplayName = "Bir xil ro'yxatlar")]
+    [DataRow("", "Lola Ali", "Ikkalasi: yo'q|Faqat futbol: yo'q|Bittasi: 2|Jami: 2", DisplayName = "Futbolda hech kim yo'q")]
+    [DataRow("Ali", "", "Ikkalasi: yo'q|Faqat futbol: Ali|Bittasi: 1|Jami: 1", DisplayName = "Shaxmatda hech kim yo'q")]
+    public void Togaraklar(string futbol, string shaxmat, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa130", futbol, shaxmat));
+
+    [TestMethod]
+    public void AsliOzgarmaydi()
+    {
+        TaskRunner.Run("Vazifa130", "Ali", "Ali");
+        var metod = TaskRunner.Type("Vazifa130", "Togarak", "static class").GetMethod("Ikkalasi", [typeof(HashSet<string>), typeof(HashSet<string>)]);
+        Assert.IsNotNull(metod, "`public static HashSet<string> Ikkalasi(HashSet<string> a, HashSet<string> b)` topilmadi.");
+        HashSet<string> a = ["Ali", "Vali"];
+        HashSet<string> b = ["Vali", "Lola"];
+        var natija = (HashSet<string>)metod.Invoke(null, [a, b])!;
+        Assert.AreEqual("Vali", string.Join(" ", natija.Order()), "Umumiy ismlar noto'g'ri.");
+        Assert.AreEqual("Ali Vali", string.Join(" ", a.Order()), "Birinchi to'plam o'zgarib qoldi.");
+        Assert.AreEqual("Lola Vali", string.Join(" ", b.Order()), "Ikkinchi to'plam o'zgarib qoldi.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa131Tests
+{
+    [TestMethod]
+    [DataRow("OTCPO", 1, "Kataklar: 4|Oxiri: 1, 0", DisplayName = "README misoli")]
+    [DataRow("", 1, "Kataklar: 1|Oxiri: 0, 0", DisplayName = "Buyruq yo'q")]
+    [DataRow("CCPP", 1, "Kataklar: 5|Oxiri: -2, -2", DisplayName = "Manfiy tomonga")]
+    [DataRow("OC", 50, "Kataklar: 2|Oxiri: 0, 0", DisplayName = "Oldinga va orqaga")]
+    [DataRow("OT", 50_000, "Kataklar: 100001|Oxiri: 50000, 50000", DisplayName = "100 000 qadam")]
+    public void Yollar(string buyruq, int marta, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa131", string.Concat(Enumerable.Repeat(buyruq, marta))));
+
+    [TestMethod]
+    public void Tenglik()
+    {
+        TaskRunner.Run("Vazifa131", "");
+        var tur = TaskRunner.Type("Vazifa131", "Nuqta", "class");
+        Assert.IsTrue(tur.IsClass && tur.GetMethod("<Clone>$") is null, "`Nuqta` oddiy `class` bo'lsin, `record` yoki `struct` emas.");
+        Assert.IsNotNull(tur.GetConstructor([typeof(int), typeof(int)]), "`Nuqta(int x, int y)` konstruktori topilmadi.");
+        Assert.IsFalse(tur.GetProperties().Any(p => p.CanWrite), "`X` va `Y` faqat o'qilsin: `{ get; }`.");
+        object Yangi(int x, int y) => Activator.CreateInstance(tur, x, y)!;
+        Assert.IsTrue(Yangi(3, -4).Equals(Yangi(3, -4)), "(3, -4) va (3, -4) teng bo'lsin.");
+        Assert.IsFalse(Yangi(3, 4).Equals(Yangi(3, 5)), "Y har xil: teng emas.");
+        Assert.IsFalse(Yangi(3, 4).Equals(Yangi(5, 4)), "X har xil: teng emas.");
+        Assert.IsFalse(Yangi(3, 4).Equals(null), "`null` bilan teng emas.");
+        Assert.IsFalse(Yangi(3, 4).Equals("3, 4"), "Matn bilan teng emas.");
+        Assert.AreEqual(Yangi(3, -4).GetHashCode(), Yangi(3, -4).GetHashCode(), "Teng nuqtalarning hash qiymati bir xil bo'lsin.");
+        var hashlar = Enumerable.Range(0, 10_000).Select(i => Yangi(i / 100, i % 100).GetHashCode()).Distinct().Count();
+        Assert.IsGreaterThan(9_000, hashlar, "Hash juda ko'p takrorlanyapti. `HashCode.Combine(X, Y)` ni ko'ring.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa132Tests
+{
+    [TestMethod]
+    [DataRow("Ali;+998 90 123-45-67|Vali;91 000 00 01|Gani;901234567", "Gani: bu raqam Ali da bor|Jami: 2", DisplayName = "README misoli")]
+    [DataRow("Ali;998901234567|Vali;90 123 45 67|Gani;(90) 123-45-67", "Vali: bu raqam Ali da bor|Gani: bu raqam Ali da bor|Jami: 1", DisplayName = "Uch xil yozuv")]
+    [DataRow("Ali;901234567|Ali;901234568", "Jami: 2", DisplayName = "Ismi bir xil, raqami boshqa")]
+    [DataRow("Ali;101|Vali;1-01|Gani;102", "Vali: bu raqam Ali da bor|Jami: 2", DisplayName = "Qisqa raqamlar")]
+    public void Daftarlar(string yozuvlar, string javob)
+    {
+        string[] qatorlar = yozuvlar.Split('|');
+        TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa132", [$"{qatorlar.Length}", .. qatorlar]));
+    }
+
+    [TestMethod]
+    public void Qoida()
+    {
+        TaskRunner.Run("Vazifa132", "0");
+        var tur = TaskRunner.Type("Vazifa132", "RaqamQoidasi", "class");
+        var qoida = Activator.CreateInstance(tur) as IEqualityComparer<string>;
+        Assert.IsNotNull(qoida, "`RaqamQoidasi : IEqualityComparer<string>` bo'lsin.");
+        Assert.IsTrue(qoida.Equals("+998 90 123-45-67", "901234567"), "Bir raqam, turlicha yozilgan.");
+        Assert.IsFalse(qoida.Equals("901234567", "901234568"), "Oxirgi raqami boshqa.");
+        Assert.IsTrue(qoida.Equals(null, null), "Ikkalasi `null` bo'lsa, `true`.");
+        Assert.IsFalse(qoida.Equals(null, "901234567"), "Bittasi `null` bo'lsa, `false`.");
+        Assert.IsFalse(qoida.Equals("901234567", null), "Bittasi `null` bo'lsa, `false`.");
+        Assert.AreEqual(qoida.GetHashCode("+998 90 123-45-67"), qoida.GetHashCode("901234567"), "Teng raqamlarning hash qiymati bir xil bo'lsin.");
+        Assert.AreNotEqual(qoida.GetHashCode("901234567"), qoida.GetHashCode("901234568"), "Har xil raqamga har xil hash bering, aks holda daftar sekinlashadi.");
+    }
+}
