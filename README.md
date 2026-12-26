@@ -87,6 +87,16 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa77](vazifalar/Vazifa77) | Asli o'zgarmasin | 9.2 |
 | [Vazifa78](vazifalar/Vazifa78) | Sinf jurnali | 9.3 |
 | [Vazifa79](vazifalar/Vazifa79) | Paskal uchburchagi | 9.4 |
+| [Vazifa80](vazifalar/Vazifa80) | Raketa uchirish | 10.1 |
+| [Vazifa81](vazifalar/Vazifa81) | Mukammal son | 10.2 |
+| [Vazifa82](vazifalar/Vazifa82) | Xatoni toping | 10.3 |
+| [Vazifa83](vazifalar/Vazifa83) | Bankomat va PIN | 10.4 |
+| [Vazifa84](vazifalar/Vazifa84) | Faktorial | 10.5 |
+| [Vazifa85](vazifalar/Vazifa85) | Keyingi tub son | 10.6 |
+| [Vazifa86](vazifalar/Vazifa86) | Qaytib keladigan son | 10.7 |
+| [Vazifa87](vazifalar/Vazifa87) | Kassa | 10.8 |
+| [Vazifa88](vazifalar/Vazifa88) | Robot | 10.9 |
+| [Vazifa89](vazifalar/Vazifa89) | Armstrong sonlari | 10.9 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
@@ -141,6 +151,8 @@ Uchalasi ham yashil bo'lsa — vazifa qabul qilinadi.
 ```bash
 dotnet test --filter Vazifa02
 ```
+
+**Test "sikl to'xtamayapti" deyapti.** Siklingiz cheksiz aylanib qolgan. Qadamni (`son--`, `sanoq++`) va shartni tekshiring. Yoki dastur kiritilgandan ko'proq son o'qimoqchi bo'lyapti.
 
 **"Kod uslubi" qadami qizil.** Kompyuteringizda `dotnet format` ni ishga tushiring, u bo'sh joylarni o'zi tuzatadi. Keyin yana commit va push qiling.
 

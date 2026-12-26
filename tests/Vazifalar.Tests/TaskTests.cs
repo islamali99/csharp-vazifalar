@@ -1773,3 +1773,172 @@ public sealed class Vazifa79Tests
         Assert.AreEqual("1 19 171 969 3876 11628 27132 50388 75582 92378 92378 75582 50388 27132 11628 3876 969 171 19 1", lines[19]);
     }
 }
+
+[TestClass]
+public sealed class Vazifa80Tests
+{
+    [TestMethod]
+    [DataRow("3", "3|2|1|Start!")]
+    [DataRow("1", "1|Start!")]
+    [DataRow("0", "Start!", DisplayName = "Nol")]
+    [DataRow("10", "10|9|8|7|6|5|4|3|2|1|Start!")]
+    public void Orqaga_sanash(string son, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa80", son);
+        var code = TaskRunner.Source("Vazifa80");
+        TaskRunner.Has(code, @"\bwhile\s*\(", "`while` ishlating.");
+        Assert.IsFalse(Regex.IsMatch(code, @"\bfor\s*\("), "Bu vazifada `for` emas, `while` ishlating.");
+        TaskRunner.Lines(javob.Split('|'), lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa81Tests
+{
+    [TestMethod]
+    [DataRow("6", 6, true)]
+    [DataRow("28", 28, true)]
+    [DataRow("8128", 8128, true)]
+    [DataRow("12", 16, false)]
+    [DataRow("7", 1, false)]
+    [DataRow("1", 0, false)]
+    public void Mukammal(string son, int yigindi, bool mukammal)
+    {
+        var lines = TaskRunner.Run("Vazifa81", son);
+        TaskRunner.Lines([$"Yig'indi: {yigindi}", mukammal ? "Mukammal" : "Mukammal emas"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa82Tests
+{
+    [TestMethod]
+    [DataRow("1234", 4, 10)]
+    [DataRow("10", 2, 1)]
+    [DataRow("7", 1, 7)]
+    [DataRow("100", 3, 1)]
+    [DataRow("999999999", 9, 81)]
+    public void Raqamlar(string son, int soni, int yigindi)
+        => TaskRunner.Lines([$"Raqamlar soni: {soni}", $"Yig'indi: {yigindi}"], TaskRunner.Run("Vazifa82", son));
+}
+
+[TestClass]
+public sealed class Vazifa83Tests
+{
+    private const string Ikkita = "Noto'g'ri, yana 2 ta urinish";
+    private const string Bitta = "Noto'g'ri, yana 1 ta urinish";
+
+    [TestMethod]
+    [DataRow("4321|4321", "Xush kelibsiz", DisplayName = "Birinchi urinishda")]
+    [DataRow("4321|1111|4321", Ikkita + "|Xush kelibsiz", DisplayName = "Ikkinchi urinishda")]
+    [DataRow("4321|1111|2222|4321", Ikkita + "|" + Bitta + "|Xush kelibsiz", DisplayName = "Uchinchi urinishda")]
+    [DataRow("4321|1111|2222|3333", Ikkita + "|" + Bitta + "|Karta bloklandi", DisplayName = "Bloklanadi")]
+    [DataRow("4321|1111|2222|3333|4321", Ikkita + "|" + Bitta + "|Karta bloklandi", DisplayName = "Bloklangandan keyin ochilmaydi")]
+    [DataRow("0123|123|0123", Ikkita + "|Xush kelibsiz", DisplayName = "0123 va 123 boshqa kod")]
+    public void Pin(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa83", kirish.Split('|'));
+        TaskRunner.Has(TaskRunner.Source("Vazifa83"), @"\bbreak\s*;", "Sikldan `break` bilan chiqing.");
+        TaskRunner.Lines(javob.Split('|'), lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa84Tests
+{
+    [TestMethod]
+    [DataRow("5", "120")]
+    [DataRow("0", "1", DisplayName = "0! = 1")]
+    [DataRow("1", "1")]
+    [DataRow("13", "6227020800", DisplayName = "int ga sig'maydi")]
+    [DataRow("20", "2432902008176640000")]
+    public void Faktorial(string son, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa84", son);
+        var code = TaskRunner.Source("Vazifa84");
+        TaskRunner.Has(code, @"\bfor\s*\(", "`for` ishlating.");
+        TaskRunner.Has(code, @"\blong\b", "Natijani `long` da saqlang.");
+        TaskRunner.Lines([javob], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa85Tests
+{
+    [TestMethod]
+    [DataRow("8", "11")]
+    [DataRow("13", "13", DisplayName = "O'zi tub")]
+    [DataRow("1", "2", DisplayName = "1 tub emas")]
+    [DataRow("2", "2")]
+    [DataRow("90", "97")]
+    [DataRow("25", "29", DisplayName = "5 ning kvadrati")]
+    [DataRow("1000000", "1000003")]
+    public void Keyingi_tub(string son, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa85", son));
+}
+
+[TestClass]
+public sealed class Vazifa86Tests
+{
+    [TestMethod]
+    [DataRow("26", "4")]
+    [DataRow("0", "1")]
+    [DataRow("1", "60")]
+    [DataRow("55", "3")]
+    [DataRow("71", "12")]
+    public void Sikl(string son, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa86", son);
+        TaskRunner.Has(TaskRunner.Source("Vazifa86"), @"\bdo\b", "`do while` ishlating.");
+        TaskRunner.Lines([javob], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa87Tests
+{
+    [TestMethod]
+    [DataRow("5000|-300|12000|0", 2, 17000)]
+    [DataRow("0", 0, 0, DisplayName = "Darrov 0")]
+    [DataRow("-5|-10|0", 0, 0, DisplayName = "Faqat manfiy")]
+    [DataRow("700|0|900|0", 1, 700, DisplayName = "0 dan keyin o'qilmaydi")]
+    [DataRow("1|2|3|-4|5|0", 4, 11)]
+    public void Kassa(string kirish, int soni, int jami)
+    {
+        var lines = TaskRunner.Run("Vazifa87", kirish.Split('|'));
+        TaskRunner.Has(TaskRunner.Source("Vazifa87"), @"\bcontinue\s*;", "Manfiy sonni `continue` bilan tashlab keting.");
+        TaskRunner.Lines([$"Soni: {soni}", $"Jami: {jami}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa88Tests
+{
+    [TestMethod]
+    [DataRow("4 2 1", "2 3")]
+    [DataRow("7", "0 7", DisplayName = "Bitta yurish")]
+    [DataRow("1 2 3 4", "-2 -2", DisplayName = "To'liq aylanish")]
+    [DataRow("1 2 3 4 5", "-2 3", DisplayName = "Yana shimolga")]
+    [DataRow("6 -4 -2", "-4 8", DisplayName = "Manfiy qadam")]
+    [DataRow("0 10 0 3 -5 50", "57 -5")]
+    public void Robot(string qadamlar, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa88", $"{qadamlar.Split(' ').Length}", qadamlar));
+}
+
+[TestClass]
+public sealed class Vazifa89Tests
+{
+    [TestMethod]
+    [DataRow("200", "1 2 3 4 5 6 7 8 9 153")]
+    [DataRow("5", "1 2 3 4 5")]
+    [DataRow("153", "1 2 3 4 5 6 7 8 9 153", DisplayName = "n ham kiradi")]
+    [DataRow("152", "1 2 3 4 5 6 7 8 9")]
+    [DataRow("10000", "1 2 3 4 5 6 7 8 9 153 370 371 407 1634 8208 9474")]
+    [DataRow("100000", "1 2 3 4 5 6 7 8 9 153 370 371 407 1634 8208 9474 54748 92727 93084")]
+    public void Armstrong(string n, string javob)
+    {
+        // A space after the last number is fine.
+        var lines = TaskRunner.Run("Vazifa89", n).Select(qator => qator.TrimEnd()).ToArray();
+        TaskRunner.Lines([javob], lines);
+    }
+}
