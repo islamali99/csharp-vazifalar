@@ -142,6 +142,14 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa132](vazifalar/Vazifa132) | Telefon daftari | 15.11 |
 | [Vazifa133](vazifalar/Vazifa133) | Harorat kundaligi | 8.27 |
 | [Vazifa134](vazifalar/Vazifa134) | Eski ombor | 15.12 |
+| [Vazifa135](vazifalar/Vazifa135) | Tub sonlar navbati | 16.1 |
+| [Vazifa136](vazifalar/Vazifa136) | Ob-havo | 16.3 |
+| [Vazifa137](vazifalar/Vazifa137) | Yana bir urinish | 16.4 |
+| [Vazifa138](vazifalar/Vazifa138) | So'z sanagich | 16.5 |
+| [Vazifa139](vazifalar/Vazifa139) | Bo'luvchi qidiruv | 16.6 |
+| [Vazifa140](vazifalar/Vazifa140) | Papka hisoboti | 16.7 |
+| [Vazifa141](vazifalar/Vazifa141) | Buyruq natijasi | 16.9 |
+| [Vazifa142](vazifalar/Vazifa142) | Foiz hisobi | 16.11 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

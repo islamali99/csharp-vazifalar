@@ -3222,3 +3222,287 @@ public sealed class Vazifa134Tests
         CollectionAssert.AreEqual(aralash, eski, "Berilgan `ArrayList` o'zgarib qoldi.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa135Tests
+{
+    [TestMethod]
+    [DataRow("10 100 1000", "10: 4|100: 25|1000: 168", DisplayName = "README misoli")]
+    [DataRow("2 3 1", "2: 0|3: 1|1: 0", DisplayName = "Juda kichik sonlar")]
+    [DataRow("100000 5", "100000: 9592|5: 2", DisplayName = "Kiritilgan tartib saqlanadi")]
+    public void Navbat(string qator, string javob)
+        => TaskRunner.Lines(["Hisob boshlandi", .. javob.Split('|')], TaskRunner.Run("Vazifa135", qator));
+
+    [TestMethod]
+    [Timeout(30_000, CooperativeCancellation = true)]
+    public async Task Qotmaydi()
+    {
+        TaskRunner.Run("Vazifa135", "10");
+        var metod = TaskRunner.Type("Vazifa135", "Tub", "static class").GetMethod("SanaAsync", [typeof(int)]);
+        Assert.IsNotNull(metod, "`public static Task<int> SanaAsync(int n)` topilmadi.");
+        Assert.AreEqual(typeof(Task<int>), metod.ReturnType, "`SanaAsync` `Task<int>` qaytarsin.");
+        var ish = (Task<int>)metod.Invoke(null, [3_000_000])!;
+        Assert.IsFalse(ish.IsCompleted, "`SanaAsync` hisob tugaguncha dasturni qotirib turdi. Og'ir hisobni `Task.Run` ga bering.");
+        Assert.AreEqual(216_816, await ish, "3 000 000 dan kichik tub sonlar soni noto'g'ri.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa136Tests
+{
+    [TestMethod]
+    [DataRow("Toshkent Buxoro Namangan", "Toshkent: 18|Buxoro: 16|Namangan: 18|Eng issiq: Toshkent", DisplayName = "README misoli")]
+    [DataRow("Xiva", "Xiva: 14|Eng issiq: Xiva", DisplayName = "Bitta shahar")]
+    [DataRow("Xiva Samarqand Nukus", "Xiva: 14|Samarqand: 19|Nukus: 15|Eng issiq: Samarqand", DisplayName = "Eng issig'i o'rtada")]
+    public void Shaharlar(string qator, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa136", qator));
+
+    [TestMethod]
+    public async Task Birga()
+    {
+        TaskRunner.Run("Vazifa136", "Xiva");
+        var tur = TaskRunner.Type("Vazifa136", "ObHavo", "static class");
+        var olish = tur.GetMethod("Olish", [typeof(string)]);
+        Assert.IsNotNull(olish, "`public static async Task<int> Olish(string shahar)` topilmadi.");
+        Assert.AreEqual(typeof(Task<int>), olish.ReturnType, "`Olish` `Task<int>` qaytarsin.");
+        var bitta = (Task<int>)olish.Invoke(null, ["Samarqand"])!;
+        Assert.IsFalse(bitta.IsCompleted, "`Olish` dasturni qotirib turibdi. `Thread.Sleep` emas, `await Task.Delay(...)`.");
+        Assert.AreEqual(19, await bitta);
+        Assert.DoesNotContain("Thread.Sleep", TaskRunner.Source("Vazifa136", "ObHavo.cs"), "`Thread.Sleep` ishchini band qilib turadi. `await Task.Delay(...)` yozing.");
+
+        var hammasi = tur.GetMethod("Hammasi", [typeof(string[])]);
+        Assert.IsNotNull(hammasi, "`public static async Task<int[]> Hammasi(string[] shaharlar)` topilmadi.");
+        Assert.AreEqual(typeof(Task<int[]>), hammasi.ReturnType, "`Hammasi` `Task<int[]>` qaytarsin.");
+        // 14, 13, ... 7 letters: 4200 ms one by one, 700 ms together.
+        var nomlar = Enumerable.Range(0, 8).Select(i => new string('a', 14 - i)).ToArray();
+        var soat = System.Diagnostics.Stopwatch.StartNew();
+        var javob = await (Task<int[]>)hammasi.Invoke(null, [nomlar])!;
+        CollectionAssert.AreEqual(new[] { 24, 23, 22, 21, 20, 19, 18, 17 }, javob, "Javoblar berilgan tartibda bo'lsin.");
+        Assert.IsGreaterThan(600, soat.ElapsedMilliseconds, "`Olish` har harf uchun 50 millisekund kutsin.");
+        Assert.IsLessThan(2_500, soat.ElapsedMilliseconds, "Shaharlar bittadan so'ralyapti. Hammasini boshlab, keyin `await Task.WhenAll(...)`.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa137Tests
+{
+    [TestMethod]
+    [DataRow("3 5", "1-urinish: xato|2-urinish: xato|3-urinish: yuborildi", DisplayName = "README misoli")]
+    [DataRow("4 2", "1-urinish: xato|2-urinish: xato|Yuborilmadi", DisplayName = "Urinishlar yetmadi")]
+    [DataRow("1 3", "1-urinish: yuborildi", DisplayName = "Birinchi urinishda")]
+    [DataRow("2 2", "1-urinish: xato|2-urinish: yuborildi", DisplayName = "Oxirgi urinishda")]
+    public void Urinishlar(string qator, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa137", qator));
+
+    [TestMethod]
+    [Timeout(10_000, CooperativeCancellation = true)]
+    public async Task Metod()
+    {
+        TaskRunner.Run("Vazifa137", "1 1");
+        var metod = TaskRunner.Type("Vazifa137", "Urinish", "static class").GetMethod("Bajar", [typeof(Func<int, Task>), typeof(int)]);
+        Assert.IsNotNull(metod, "`public static async Task<int> Bajar(Func<int, Task> ish, int marta)` topilmadi.");
+        Assert.AreEqual(typeof(Task<int>), metod.ReturnType, "`Bajar` `Task<int>` qaytarsin.");
+
+        List<int> raqamlar = [];
+        Func<int, Task> uchinchida = async raqam =>
+        {
+            raqamlar.Add(raqam);
+            await Task.Delay(20);
+            if(raqam < 3) throw new InvalidOperationException($"{raqam}");
+        };
+        var natija = await (Task<int>)metod.Invoke(null, [uchinchida, 5])!;
+        Assert.AreEqual(3, natija, "`Bajar` muvaffaqiyatli urinish raqamini qaytarsin. `ish(...)` oldida `await` bormi?");
+        Assert.AreEqual("1, 2, 3", string.Join(", ", raqamlar), "`ish` 1, 2, 3 raqamlari bilan chaqirilsin, muvaffaqiyatdan keyin boshqa chaqirilmasin.");
+
+        raqamlar.Clear();
+        var xato = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => (Task<int>)metod.Invoke(null, [uchinchida, 2])!, "Hamma urinish xato bersa, oxirgi xato tashqariga chiqsin.");
+        Assert.AreEqual("2", xato.Message, "Oxirgi urinishning xatosi chiqsin.");
+        Assert.HasCount(2, raqamlar, "`marta` dan ko'p yoki kam urinildi.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa138Tests
+{
+    [TestMethod]
+    [DataRow("2|Olma nok olma|nok OLMA uzum", "olma: 3|nok: 2|uzum: 1", DisplayName = "README misoli")]
+    [DataRow("1|b a  c a", "a: 2|b: 1|c: 1", DisplayName = "Teng bo'lsa alifbo, ortiqcha bo'sh joy")]
+    [DataRow("3|bir|Bir|BIR", "bir: 3", DisplayName = "Uch matnda bitta so'z")]
+    public void Sozlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa138", kirish.Split('|')));
+
+    [TestMethod]
+    [Timeout(30_000, CooperativeCancellation = true)]
+    public async Task Yoqolmaydi()
+    {
+        TaskRunner.Run("Vazifa138", "1", "a");
+        var metod = TaskRunner.Type("Vazifa138", "Sanagich", "static class").GetMethod("Sana", [typeof(string[])]);
+        Assert.IsNotNull(metod, "`Sana(string[])` metodi topilmadi.");
+        Assert.AreEqual(typeof(Task<System.Collections.Concurrent.ConcurrentDictionary<string, int>>), metod.ReturnType,
+            "`Sana` `Task<ConcurrentDictionary<string, int>>` qaytarsin.");
+        var matn = string.Join(' ', Enumerable.Repeat("olma Nok", 50_000));
+        var ish = (Task<System.Collections.Concurrent.ConcurrentDictionary<string, int>>)metod.Invoke(null, [Enumerable.Repeat(matn, 8).ToArray()])!;
+        var sanoq = await ish;
+        Assert.HasCount(2, sanoq, "Lug'atda faqat `olma` va `nok` bo'lsin.");
+        const string maslahat = "So'zlar yo'qolyapti. O'qib, keyin yozish ikki alohida amal: `AddOrUpdate` ishlating.";
+        Assert.AreEqual(400_000, sanoq["olma"], maslahat);
+        Assert.AreEqual(400_000, sanoq["nok"], maslahat);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa139Tests
+{
+    private const long KattaTub = 999_999_999_999_999_989;
+
+    [TestMethod]
+    [DataRow("91 2000", "Eng kichik bo'luvchi: 7", DisplayName = "README misoli")]
+    [DataRow("97 2000", "Tub son", DisplayName = "Tub son")]
+    [DataRow("2 2000", "Tub son", DisplayName = "Eng kichik tub")]
+    [DataRow("999999999999999989 100", "Ulgurmadi", DisplayName = "Vaqt yetmadi")]
+    public void Qidiruv(string qator, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa139", qator));
+
+    [TestMethod]
+    [Timeout(20_000, CooperativeCancellation = true)]
+    public async Task Toxtaydi()
+    {
+        TaskRunner.Run("Vazifa139", "4 2000");
+        var metod = TaskRunner.Type("Vazifa139", "Qidiruv", "static class").GetMethod("Boluvchi", [typeof(long), typeof(CancellationToken)]);
+        Assert.IsNotNull(metod, "`public static Task<long> Boluvchi(long son, CancellationToken token)` topilmadi.");
+        Assert.AreEqual(typeof(Task<long>), metod.ReturnType, "`Boluvchi` `Task<long>` qaytarsin.");
+        Assert.AreEqual(3, await (Task<long>)metod.Invoke(null, [21L, CancellationToken.None])!);
+
+        using CancellationTokenSource manba = new();
+        var chaqiruv = Task.Run(() => (Task<long>)metod.Invoke(null, [KattaTub, manba.Token])!);
+        await Task.Delay(200);
+        Assert.IsFalse(chaqiruv.IsCompleted, "Bu tub sonni 200 millisekundda tekshirib bo'lmaydi: javob noto'g'ri.");
+        await manba.CancelAsync();
+        var birinchi = await Task.WhenAny(chaqiruv, Task.Delay(1_000));
+        Assert.AreSame(chaqiruv, birinchi, "Bekor qilindi, lekin hisob davom etyapti. Sikl ichida `token.ThrowIfCancellationRequested()` bormi?");
+        await Assert.ThrowsAsync<OperationCanceledException>(() => chaqiruv, "Bekor qilinganda `OperationCanceledException` chiqsin.");
+    }
+
+    [TestMethod]
+    public void Qotmaydi()
+    {
+        TaskRunner.Run("Vazifa139", "4 2000");
+        var metod = TaskRunner.Type("Vazifa139", "Qidiruv", "static class").GetMethod("Boluvchi", [typeof(long), typeof(CancellationToken)]);
+        Assert.IsNotNull(metod, "`public static Task<long> Boluvchi(long son, CancellationToken token)` topilmadi.");
+        using CancellationTokenSource manba = new(3_000);
+        var ish = (Task<long>)metod.Invoke(null, [KattaTub, manba.Token])!;
+        Assert.IsFalse(ish.IsCompleted, "`Boluvchi` hisob tugaguncha qaytmadi. Hisobni `Task.Run` ga bering.");
+        manba.Cancel();
+    }
+}
+
+[TestClass]
+public sealed class Vazifa140Tests
+{
+    [TestMethod]
+    [DataRow("dars.mp4|KIRISH.MP4|izoh.txt|Makefile", "(kengaytmasiz): 1|.mp4: 2|.txt: 1|Jami: 4", DisplayName = "README misoli")]
+    [DataRow("", "Jami: 0", DisplayName = "Bo'sh papka")]
+    [DataRow("b.zip|a.tar.gz|c.cs|ichki/yashirin.txt", ".cs: 1|.gz: 1|.zip: 1|Jami: 3", DisplayName = "Ichki papkaga kirilmaydi")]
+    public void Papka(string fayllar, string javob)
+    {
+        var papka = Directory.CreateTempSubdirectory("vazifa 140 ").FullName;
+        try
+        {
+            var yollar = fayllar.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(f => Path.Combine(papka, f)).ToArray();
+            foreach(var yol in yollar)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(yol)!);
+                File.WriteAllText(yol, "x");
+            }
+
+            TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa140", papka));
+            var tuz = TaskRunner.Type("Vazifa140", "Hisobot", "static class").GetMethod("Tuz", [typeof(string)]);
+            Assert.IsNotNull(tuz, "`public static string[] Tuz(string papka)` topilmadi.");
+            Assert.AreEqual(typeof(string[]), tuz.ReturnType, "`Tuz` `string[]` qaytarsin.");
+            TaskRunner.Lines(javob.Split('|'), (string[])tuz.Invoke(null, [papka])!);
+            Assert.IsTrue(yollar.All(File.Exists), "Dastur fayllarni o'chirib yoki ko'chirib yubordi.");
+        }
+        finally
+        {
+            Directory.Delete(papka, true);
+        }
+    }
+
+    [TestMethod]
+    public void Topilmadi()
+        => TaskRunner.Lines(["Papka topilmadi"], TaskRunner.Run("Vazifa140", Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
+}
+
+[TestClass]
+public sealed class Vazifa141Tests
+{
+    [TestMethod]
+    public void Versiya()
+    {
+        var natija = TaskRunner.Run("Vazifa141");
+        Assert.HasCount(1, natija, "Bitta qator chiqsin.");
+        TaskRunner.Has(natija[0], @"^dotnet versiyasi: \d+\.\d+\.\d+\S*$", $"Kutilgan ko'rinish: `dotnet versiyasi: 10.0.100`. Sizda: `{natija[0]}`");
+    }
+
+    [TestMethod]
+    [Timeout(60_000, CooperativeCancellation = true)]
+    public async Task Metod()
+    {
+        TaskRunner.Run("Vazifa141");
+        var metod = TaskRunner.Type("Vazifa141", "Buyruq", "static class").GetMethod("Natija", [typeof(string), typeof(string[])]);
+        Assert.IsNotNull(metod, "`public static async Task<string> Natija(string dastur, string[] argumentlar)` topilmadi.");
+        Assert.AreEqual(typeof(Task<string>), metod.ReturnType, "`Natija` `Task<string>` qaytarsin.");
+        Task<string> Chaqir(params string[] argumentlar) => Task.Run(() => (Task<string>)metod.Invoke(null, ["dotnet", argumentlar])!);
+
+        var papka = Directory.CreateTempSubdirectory("vazifa 141 ").FullName;
+        try
+        {
+            // MSBuild prints one property: a cheap way to get any text from a real program.
+            var uzun = new string('a', 300_000);
+            var fayl = Path.Combine(papka, "salom dunyo.proj");
+            File.WriteAllText(fayl, $"<Project><PropertyGroup><Qisqa>Assalomu alaykum</Qisqa><Uzun>{uzun}</Uzun></PropertyGroup></Project>");
+
+            Assert.AreEqual("Assalomu alaykum", await Chaqir("msbuild", fayl, "-getProperty:Qisqa"));
+            var ish = Chaqir("msbuild", fayl, "-getProperty:Uzun");
+            Assert.AreSame(ish, await Task.WhenAny(ish, Task.Delay(20_000)), "Uzun javobda dastur qotib qoldi. Avval `ReadToEndAsync`, keyin `WaitForExitAsync`.");
+            Assert.AreEqual(uzun.Length, (await ish).Length, "Uzun javob to'liq o'qilmadi.");
+            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => Chaqir("msbuild", Path.Combine(papka, "yoq.proj")),
+                "Chiqish kodi 0 bo'lmasa, `InvalidOperationException` chiqsin.");
+        }
+        finally
+        {
+            Directory.Delete(papka, true);
+        }
+    }
+}
+
+[TestClass]
+public sealed class Vazifa142Tests
+{
+    [TestMethod]
+    [DataRow("20.5|out_time=N/A|progress=continue|out_time=00:00:05.125000|progress=continue|out_time=00:00:20.600000|progress=end", "25%|100%|Tayyor", DisplayName = "README misoli")]
+    [DataRow("3600|fps=30|out_time=00:59:59.000000|out_time_ms=5|progress=end", "99%|Tayyor", DisplayName = "Bir soatlik video, begona qatorlar")]
+    [DataRow("10|progress=end", "Tayyor", DisplayName = "Foizsiz")]
+    public void Oqim(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa142", kirish.Split('|')));
+
+    [TestMethod]
+    public void Metod()
+    {
+        TaskRunner.Run("Vazifa142", "10", "progress=end");
+        TaskRunner.Has(TaskRunner.Source("Vazifa142"), "InvariantCulture", "Davomiylikni `CultureInfo.InvariantCulture` bilan o'qing: o'zbekcha kompyuterda `20.5` xato beradi.");
+        var metod = TaskRunner.Type("Vazifa142", "Foiz", "static class").GetMethod("Hisobla", [typeof(string), typeof(double)]);
+        Assert.IsNotNull(metod, "`public static double? Hisobla(string qator, double jami)` topilmadi.");
+        Assert.AreEqual(typeof(double?), metod.ReturnType, "`Hisobla` `double?` qaytarsin.");
+        double? Foiz(string qator, double jami) => (double?)metod.Invoke(null, [qator, jami]);
+
+        Assert.AreEqual(12.5, Foiz("out_time=00:00:02.500000", 20)!.Value, 0.0001, "Kasri tashlanmasin.");
+        Assert.AreEqual(100, Foiz("out_time=00:00:09.000000", 8)!.Value, 0.0001, "100 dan oshmasin.");
+        Assert.AreEqual(0, Foiz("out_time=-00:00:00.020000", 8)!.Value, 0.0001, "0 dan kamaymasin.");
+        foreach(var begona in new[] { "out_time=N/A", "progress=continue", "out_time_ms=500", "", "time=00:00:01" })
+        {
+            Assert.IsNull(Foiz(begona, 10), $"`{begona}` uchun `null` qaytsin.");
+        }
+    }
+}
