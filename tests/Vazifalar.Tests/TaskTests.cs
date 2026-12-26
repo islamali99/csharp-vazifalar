@@ -3182,3 +3182,43 @@ public sealed class Vazifa133Tests
         Assert.AreEqual("4 -1 9 2", string.Join(" ", sonlar), "Berilgan massiv o'zgarib qoldi.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa134Tests
+{
+    [TestMethod]
+    [DataRow("12 olma 5 nok -3", "Qutilar: 5|Sonlar: 12, 5, -3|Yig'indi: 14", DisplayName = "README misoli")]
+    [DataRow("olma nok", "Qutilar: 2|Sonlar: yo'q|Yig'indi: 0", DisplayName = "Bitta ham son yo'q")]
+    [DataRow("  7   non  ", "Qutilar: 2|Sonlar: 7|Yig'indi: 7", DisplayName = "Ortiqcha bo'sh joylar")]
+    [DataRow("5 -5 12a", "Qutilar: 3|Sonlar: 5, -5|Yig'indi: 0", DisplayName = "Yig'indi nol, lekin sonlar bor")]
+    public void Ombor(string qator, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa134", qator));
+
+    [TestMethod]
+    public void Metodlar()
+    {
+        TaskRunner.Run("Vazifa134", "1");
+        var tur = TaskRunner.Type("Vazifa134", "EskiOmbor", "static class");
+        var yig = tur.GetMethod("Yig", [typeof(string)]);
+        Assert.IsNotNull(yig, "`Yig(string)` metodi topilmadi.");
+        Assert.AreEqual(typeof(System.Collections.ArrayList), yig.ReturnType, "`Yig` `ArrayList` qaytarsin.");
+        var qutilar = (System.Collections.ArrayList)yig.Invoke(null, ["8 non 2"])!;
+        CollectionAssert.AreEqual(new object[] { 8, "non", 2 }, qutilar, "`Yig`: son `int`, so'z `string` bo'lib, o'z tartibida tushsin.");
+
+        var sonlar = tur.GetMethod("Sonlar", [typeof(System.Collections.ArrayList)]);
+        Assert.IsNotNull(sonlar, "`Sonlar(ArrayList)` metodi topilmadi.");
+        Assert.AreEqual(typeof(List<int>), sonlar.ReturnType, "`Sonlar` `List<int>` qaytarsin.");
+        object?[] aralash = [4, null, "9", 7L, -1];
+        var eski = new System.Collections.ArrayList(aralash);
+        try
+        {
+            CollectionAssert.AreEqual(new List<int> { 4, -1 }, (List<int>)sonlar.Invoke(null, [eski])!, "`Sonlar` faqat `int` larni olsin: `null`, `string` va `long` tashlab ketiladi.");
+        }
+        catch(System.Reflection.TargetInvocationException e)
+        {
+            Assert.Fail($"`Sonlar` xato bilan to'xtadi: {e.InnerException?.GetType().Name}. Qutini ochishdan oldin ichida nima borligini `is` bilan so'rang.");
+        }
+
+        CollectionAssert.AreEqual(aralash, eski, "Berilgan `ArrayList` o'zgarib qoldi.");
+    }
+}
