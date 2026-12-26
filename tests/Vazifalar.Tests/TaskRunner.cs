@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.RegularExpressions;
 
 namespace Vazifalar.Tests;
@@ -11,8 +12,14 @@ namespace Vazifalar.Tests;
 internal static class TaskRunner
 {
     public static string[] Run(string project, params string[] input)
+        => Run(Assembly.Load(project), project, input);
+
+    /// <summary>Loads the program again, so that its static members start from zero.</summary>
+    public static string[] RunFresh(string project, params string[] input)
+        => Run(new AssemblyLoadContext(project).LoadFromAssemblyPath(Assembly.Load(project).Location), project, input);
+
+    private static string[] Run(Assembly assembly, string project, string[] input)
     {
-        var assembly = Assembly.Load(project);
         var entry = assembly.EntryPoint
             ?? throw new AssertFailedException($"{project}: dastur topilmadi.");
 
@@ -91,6 +98,22 @@ internal static class TaskRunner
         Assert.AreEqual(expected, string.Join(", ", actual), $"`{name}` variantlari boshqacha.");
         return type;
     }
+
+    /// <summary>The student's own linked list: a class whose node type points to the next node.</summary>
+    public static Type Chain(string project, string name)
+    {
+        const BindingFlags all = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var type = Type(project, name, "class");
+        var fields = type.GetFields(all).Select(f => f.FieldType).ToArray();
+        Assert.IsFalse(fields.Any(f => f != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(f)),
+            $"`{name}` ichida massiv yoki tayyor to'plam ishlatmang, tugunlar zanjirini yozing.");
+        Assert.IsTrue(fields.Any(f => f.GetFields(all).Any(next => next.FieldType == f)),
+            $"`{name}` ichida zanjir topilmadi: tugun turi va keyingi tugunga havola bo'lsin.");
+        return type;
+    }
+
+    public static void Has(string code, string pattern, string hint)
+        => Assert.IsTrue(Regex.IsMatch(code, pattern), hint);
 
     public static void Lines(string[] expected, string[] actual)
     {
