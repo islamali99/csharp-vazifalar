@@ -3132,3 +3132,53 @@ public sealed class Vazifa132Tests
         Assert.AreNotEqual(qoida.GetHashCode("901234567"), qoida.GetHashCode("901234568"), "Har xil raqamga har xil hash bering, aks holda daftar sekinlashadi.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa133Tests
+{
+    [TestMethod]
+    [DataRow("-5, buzuq, -2,, -9", "O'lchovlar: 3|Eng issig'i: -2|Eng sovug'i: -9", DisplayName = "README misoli")]
+    [DataRow("buzuq", "O'lchovlar: 0|Eng issig'i: yo'q|Eng sovug'i: yo'q", DisplayName = "Bitta ham son yo'q")]
+    [DataRow("0", "O'lchovlar: 1|Eng issig'i: 0|Eng sovug'i: 0", DisplayName = "Nol ham o'lchov")]
+    [DataRow("12,30,7,30", "O'lchovlar: 4|Eng issig'i: 30|Eng sovug'i: 7", DisplayName = "Hammasi musbat")]
+    public void Kundalik(string qator, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa133", qator));
+
+    [TestMethod]
+    public void KirishYoq()
+        => TaskRunner.Lines(["O'lchovlar: 0", "Eng issig'i: yo'q", "Eng sovug'i: yo'q"], TaskRunner.Run("Vazifa133"));
+
+    [TestMethod]
+    public void Metodlar()
+    {
+        TaskRunner.Run("Vazifa133", "1");
+        var tur = TaskRunner.Type("Vazifa133", "Haroratlar", "static class");
+        System.Reflection.MethodInfo Metod(string nom, Type qaytaradi, params Type[] kirish)
+        {
+            var metod = tur.GetMethod(nom, kirish);
+            Assert.IsNotNull(metod, $"`{nom}` metodi topilmadi.");
+            Assert.AreEqual(qaytaradi, metod.ReturnType, $"`{nom}` boshqa tur qaytaryapti.");
+            Assert.IsTrue(metod.IsDefined(typeof(System.Runtime.CompilerServices.ExtensionAttribute), false), $"`{nom}` extension emas: birinchi parametrda `this` yo'q.");
+            return metod;
+        }
+
+        var olish = Metod("Sonlar", typeof(int), typeof(string), typeof(int[]).MakeByRefType());
+        object?[] kirish = [null, null];
+        Assert.AreEqual(0, olish.Invoke(null, kirish), "Matn `null` bo'lsa, 0 qaytsin.");
+        Assert.AreEqual("", string.Join(" ", (int[])kirish[1]!), "Matn `null` bo'lsa, massiv bo'sh bo'lsin.");
+        kirish = ["4, x, -1", null];
+        Assert.AreEqual(2, olish.Invoke(null, kirish), "Sonlar nechtaligi noto'g'ri.");
+        Assert.AreEqual("4 -1", string.Join(" ", (int[])kirish[1]!), "Sonlar matndagi tartibda bo'lsin.");
+
+        int[] sonlar = [4, -1, 9, 2];
+        foreach(var (nom, javob) in new[] { ("EngKattasi", 9), ("EngKichigi", -1) })
+        {
+            var metod = Metod(nom, typeof(int?), typeof(int[]));
+            Assert.AreEqual(javob, metod.Invoke(null, [sonlar]), $"`{nom}` noto'g'ri.");
+            Assert.IsNull(metod.Invoke(null, [Array.Empty<int>()]), $"`{nom}`: bo'sh massivda `null` qaytsin.");
+            Assert.IsNull(metod.Invoke(null, [null]), $"`{nom}`: massiv `null` bo'lsa, `null` qaytsin.");
+        }
+
+        Assert.AreEqual("4 -1 9 2", string.Join(" ", sonlar), "Berilgan massiv o'zgarib qoldi.");
+    }
+}
