@@ -50,6 +50,17 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa40](vazifalar/Vazifa40) | Rasmiy ism | 6.10 |
 | [Vazifa41](vazifalar/Vazifa41) | Operatorlar: bankomat | 3.17 |
 | [Vazifa42](vazifalar/Vazifa42) | Belgi haqida uch savol | 3.18 |
+| [Vazifa43](vazifalar/Vazifa43) | Nullable: ball va bonus | 3.19 |
+| [Vazifa44](vazifalar/Vazifa44) | Chegirma | 7.1 |
+| [Vazifa45](vazifalar/Vazifa45) | Belgi turi | 7.2 |
+| [Vazifa46](vazifalar/Vazifa46) | Kalkulyator | 7.3 |
+| [Vazifa47](vazifalar/Vazifa47) | Qutida nima bor? | 7.4 |
+| [Vazifa48](vazifalar/Vazifa48) | Chipta narxi | 7.5 |
+| [Vazifa49](vazifalar/Vazifa49) | Xavfsiz bo'lish | 7.6 |
+| [Vazifa50](vazifalar/Vazifa50) | Vaqt turi | 8.1 |
+| [Vazifa51](vazifalar/Vazifa51) | Bank hisobi | 8.2 |
+| [Vazifa52](vazifalar/Vazifa52) | Talabaning bali | 8.3 |
+| [Vazifa53](vazifalar/Vazifa53) | To'g'ri to'rtburchak | 8.4 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

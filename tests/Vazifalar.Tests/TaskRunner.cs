@@ -68,6 +68,15 @@ internal static class TaskRunner
         return Regex.Replace(code, @"//.*?$|/\*.*?\*/", "", RegexOptions.Multiline | RegexOptions.Singleline);
     }
 
+    /// <summary>The student's own struct, declared without a namespace.</summary>
+    public static Type Struct(string project, string name)
+    {
+        var type = Assembly.Load(project).GetType(name)
+            ?? throw new AssertFailedException($"`{name}` topilmadi: `{name}.cs` faylida `public struct {name}` bo'lsin.");
+        Assert.IsTrue(type.IsValueType, $"`{name}` `class` emas, `struct` bo'lsin.");
+        return type;
+    }
+
     public static void Lines(string[] expected, string[] actual)
     {
         var expectedText = string.Join("\n", expected);
