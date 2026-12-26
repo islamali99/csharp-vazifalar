@@ -137,6 +137,9 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa127](vazifalar/Vazifa127) | Yo'qolgan bilet | 15.7 |
 | [Vazifa128](vazifalar/Vazifa128) | Rasmni buramiz | 15.8 |
 | [Vazifa129](vazifalar/Vazifa129) | Sehrli kvadrat | 15.8 |
+| [Vazifa130](vazifalar/Vazifa130) | Ikki to'garak | 15.9 |
+| [Vazifa131](vazifalar/Vazifa131) | Robotning izi | 15.10 |
+| [Vazifa132](vazifalar/Vazifa132) | Telefon daftari | 15.11 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
