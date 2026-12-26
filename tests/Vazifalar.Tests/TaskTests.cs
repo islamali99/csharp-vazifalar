@@ -2932,3 +2932,57 @@ public sealed class Vazifa125Tests
         Assert.AreEqual(borish, (double)masofa.Invoke(b, [a])!, 0.001, "Borish va qaytish teng bo'lsin.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa126Tests
+{
+    [TestMethod]
+    [DataRow("1 4 7", "2 3 9 10", "1 2 3 4 7 9 10", DisplayName = "README misoli")]
+    [DataRow("", "2 3", "2 3", DisplayName = "Birinchisi bo'sh")]
+    [DataRow("-5 0", "", "-5 0", DisplayName = "Ikkinchisi bo'sh")]
+    [DataRow("5 6", "1 2 5", "1 2 5 5 6", DisplayName = "Bir xil sonlar")]
+    public void Royxatlar(string a, string b, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa126", a, b));
+
+    [TestMethod]
+    [DataRow(new[] { 1, 2, 3, 0, 0, 0 }, 3, new[] { 2, 5, 6 }, new[] { 1, 2, 2, 3, 5, 6 })]
+    [DataRow(new[] { 4, 5, 6, 0, 0, 0 }, 3, new[] { 1, 2, 3 }, new[] { 1, 2, 3, 4, 5, 6 }, DisplayName = "b hammasidan kichik")]
+    [DataRow(new[] { 0 }, 0, new[] { 1 }, new[] { 1 }, DisplayName = "a da son yo'q")]
+    [DataRow(new[] { -3, -1, 0, 0 }, 2, new[] { -2, -2 }, new[] { -3, -2, -2, -1 }, DisplayName = "Manfiy sonlar")]
+    public void Joyida(int[] a, int m, int[] b, int[] kutilgan)
+    {
+        TaskRunner.Run("Vazifa126", "1", "2");
+        var metod = TaskRunner.Type("Vazifa126", "Royxat", "static class").GetMethod("Birlashtir", [typeof(int[]), typeof(int), typeof(int[])]);
+        Assert.IsNotNull(metod, "`public static void Birlashtir(int[] a, int m, int[] b)` topilmadi.");
+        int[] eski = [.. b];
+        metod.Invoke(null, [a, m, b]);
+        CollectionAssert.AreEqual(kutilgan, a, $"`a` da: {string.Join(" ", a)}. Kutilgan: {string.Join(" ", kutilgan)}.");
+        CollectionAssert.AreEqual(eski, b, "`b` o'zgarmasin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa127Tests
+{
+    [TestMethod]
+    [DataRow("4 1 5 2", "3", DisplayName = "README misoli")]
+    [DataRow("2 3", "1", DisplayName = "Birinchisi yo'q")]
+    [DataRow("3 1 2", "4", DisplayName = "Oxirgisi yo'q")]
+    [DataRow("1", "2", DisplayName = "Bitta bilet qolgan")]
+    public void Biletlar(string kirish, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa127", kirish));
+
+    [TestMethod]
+    [DataRow(50_000, 777)]
+    [DataRow(400_000, 399_999)]
+    public void KopBilet(int n, int yoq)
+    {
+        TaskRunner.Run("Vazifa127", "1");
+        var metod = TaskRunner.Type("Vazifa127", "Bilet", "static class").GetMethod("Yoqolgan", [typeof(int[])]);
+        Assert.IsNotNull(metod, "`public static int Yoqolgan(int[] biletlar)` topilmadi.");
+        int[] biletlar = [.. Enumerable.Range(1, n).Where(i => i != yoq).Reverse()];
+        var ish = Task.Run(() => metod.Invoke(null, [biletlar]));
+        Assert.IsTrue(ish.Wait(TimeSpan.FromSeconds(2)), $"{n} ta biletda juda sekin. Qidirmang, hisoblang.");
+        Assert.AreEqual(yoq, ish.Result, $"{n} ta biletda noto'g'ri. Oraliqdagi hisob `int` ga sig'adimi?");
+    }
+}

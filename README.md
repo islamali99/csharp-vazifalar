@@ -133,6 +133,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa123](vazifalar/Vazifa123) | Two Sum | 15.3 |
 | [Vazifa124](vazifalar/Vazifa124) | Koordinata | 15.4 |
 | [Vazifa125](vazifalar/Vazifa125) | Eng yaqin do'kon | 15.5 |
+| [Vazifa126](vazifalar/Vazifa126) | Joyida birlashtirish | 15.6 |
+| [Vazifa127](vazifalar/Vazifa127) | Yo'qolgan bilet | 15.7 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
