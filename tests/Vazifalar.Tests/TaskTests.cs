@@ -2786,3 +2786,149 @@ public sealed class Vazifa120Tests
     public void Oyin(string kirish, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa120", kirish.Split('|')));
 }
+
+[TestClass]
+public sealed class Vazifa121Tests
+{
+    [TestMethod]
+    [DataRow("olma nok Olma uzum nok olma", "olma: 3|nok: 2|uzum: 1|Eng ko'p: olma", DisplayName = "README misoli")]
+    [DataRow("  bir   ikki  IKKI bir ", "bir: 2|ikki: 2|Eng ko'p: bir", DisplayName = "Teng va bo'sh joylar")]
+    [DataRow("a b b", "a: 1|b: 2|Eng ko'p: b")]
+    [DataRow("   ", "So'z yo'q", DisplayName = "So'z yo'q")]
+    public void Sozlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa121", kirish));
+
+    [TestMethod]
+    public void Lugat()
+    {
+        TaskRunner.Run("Vazifa121", "a");
+        var sana = TaskRunner.Type("Vazifa121", "Sanoq", "static class").GetMethod("Sana", [typeof(string)]);
+        Assert.IsNotNull(sana, "`public static Dictionary<string, int> Sana(string matn)` topilmadi.");
+        Assert.AreEqual(typeof(Dictionary<string, int>), sana.ReturnType, "`Sana` `Dictionary<string, int>` qaytarsin.");
+        var soni = (Dictionary<string, int>)sana.Invoke(null, ["Non suv non"])!;
+        Assert.AreEqual("non=2 suv=1", string.Join(" ", soni.OrderBy(p => p.Key).Select(p => $"{p.Key}={p.Value}")));
+    }
+}
+
+[TestClass]
+public sealed class Vazifa122Tests
+{
+    [TestMethod]
+    [DataRow("3 5 1 5 3", "5", DisplayName = "README misoli")]
+    [DataRow("1 2 3 4", "Takror yo'q", DisplayName = "Takror yo'q")]
+    [DataRow("0 7 0", "0", DisplayName = "Nol ham son")]
+    [DataRow("-1 4 4 -1", "4")]
+    public void Sonlar(string kirish, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa122", kirish));
+
+    [TestMethod]
+    public void Tezlik()
+    {
+        TaskRunner.Run("Vazifa122", "1 1");
+        var metod = TaskRunner.Type("Vazifa122", "Takror", "static class").GetMethod("Birinchi", [typeof(int[])]);
+        Assert.IsNotNull(metod, "`public static int? Birinchi(int[] sonlar)` topilmadi.");
+        int[] sonlar = [.. Enumerable.Range(1, 100_000)];
+        var ish = Task.Run(() => metod.Invoke(null, [sonlar]));
+        Assert.IsTrue(ish.Wait(TimeSpan.FromSeconds(2)), "100 000 ta sonda juda sekin. Ichma-ich sikl o'rniga ko'rganingizni eslab qoling.");
+        Assert.IsNull(ish.Result, "Takror yo'q, `null` qaytsin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa123Tests
+{
+    [TestMethod]
+    [DataRow("2 7 11 15", "9", "0 1", DisplayName = "README misoli")]
+    [DataRow("3 2 4", "6", "1 2", DisplayName = "O'zini ikki marta olmaydi")]
+    [DataRow("3 3", "6", "0 1", DisplayName = "Ikki bir xil son")]
+    [DataRow("-5 10 1 8", "3", "0 3", DisplayName = "Manfiy son")]
+    [DataRow("1 2 3", "100", "Topilmadi", DisplayName = "Juftlik yo'q")]
+    public void Orinlar(string sonlar, string maqsad, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa123", sonlar, maqsad));
+
+    [TestMethod]
+    public void Tezlik()
+    {
+        TaskRunner.Run("Vazifa123", "1 2", "3");
+        var metod = TaskRunner.Type("Vazifa123", "Juftlik", "static class").GetMethod("Top", [typeof(int[]), typeof(int)]);
+        Assert.IsNotNull(metod, "`public static (int, int)? Top(int[] sonlar, int maqsad)` topilmadi.");
+        int[] sonlar = [.. Enumerable.Range(1, 100_000)];
+        var ish = Task.Run(() => metod.Invoke(null, [sonlar, -1]));
+        Assert.IsTrue(ish.Wait(TimeSpan.FromSeconds(2)), "100 000 ta sonda juda sekin. Ichma-ich sikl o'rniga ko'rganingizni eslab qoling.");
+        Assert.IsNull(ish.Result, "Juftlik yo'q, `null` qaytsin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa124Tests
+{
+    [TestMethod]
+    [DataRow("41.311081, 69.240562|-33.86,151.2|95, 10|salom|tamom", "shimol 41.311081, sharq 69.240562|janub 33.86, sharq 151.2|Chegaradan chiqdi|Xato yozilgan", DisplayName = "README misoli")]
+    [DataRow("90,-180|0,0|-90.1,0|0,180.5|tamom", "shimol 90, g'arb 180|shimol 0, sharq 0|Chegaradan chiqdi|Chegaradan chiqdi", DisplayName = "Chegaralar")]
+    [DataRow("41|1,2,3|a,2|tamom", "Xato yozilgan|Xato yozilgan|Xato yozilgan", DisplayName = "Buzuq matn")]
+    public void Oqish(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa124", kirish.Split('|')));
+
+    [TestMethod]
+    public void Tekshiruv()
+    {
+        TaskRunner.Run("Vazifa124", "tamom");
+        var tur = TaskRunner.Type("Vazifa124", "Koordinata", "record struct");
+        var xato = Assert.ThrowsExactly<System.Reflection.TargetInvocationException>(() => Activator.CreateInstance(tur, -500.0, 0.0), "`new Koordinata(-500, 0)` xato bersin: boshlang'ich qiymat `init` dan o'tmaydi.");
+        Assert.IsInstanceOfType<ArgumentOutOfRangeException>(xato.InnerException);
+        var joy = Activator.CreateInstance(tur, 1.0, 2.0);
+        Assert.ThrowsExactly<System.Reflection.TargetInvocationException>(() => tur.GetProperty("Uzunlik")!.SetValue(joy, 200.0), "`with { Uzunlik = 200 }` ham xato bersin.");
+    }
+
+    [TestMethod]
+    public void OzbekchaKompyuter()
+    {
+        TaskRunner.Run("Vazifa124", "tamom");
+        var tur = TaskRunner.Type("Vazifa124", "Koordinata", "record struct");
+        var oqi = tur.GetMethod("Oqi", [typeof(string)]);
+        Assert.IsNotNull(oqi, "`public static Koordinata Oqi(string matn)` topilmadi.");
+        var eski = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new("uz-Latn-UZ");
+            Assert.AreEqual(41.5, tur.GetProperty("Kenglik")!.GetValue(oqi.Invoke(null, ["41.5, 69.25"])));
+        }
+        catch(System.Reflection.TargetInvocationException e)
+        {
+            Assert.Fail($"O'zbekcha kompyuterda `41.5` o'qilmadi ({e.InnerException?.GetType().Name}). `CultureInfo.InvariantCulture` kerak.");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = eski;
+        }
+    }
+}
+
+[TestClass]
+public sealed class Vazifa125Tests
+{
+    [TestMethod]
+    [DataRow("41.311081, 69.240562/Bozor|41.326418, 69.235359/Nonvoy|41.312500, 69.243000/Kitob|41.305000, 69.250000/tamom", "Eng yaqin: Nonvoy, 258 m/1 km ichida: 1", DisplayName = "README misoli")]
+    [DataRow("0, 0/A|0, 1/B|0, -0.5/tamom", "Eng yaqin: B, 55597 m/1 km ichida: 0", DisplayName = "Uzoqda")]
+    [DataRow("41, 69/tamom", "Do'kon yo'q", DisplayName = "Do'kon yo'q")]
+    public void Dokonlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('/'), TaskRunner.Run("Vazifa125", kirish.Split('/')));
+
+    [TestMethod]
+    [DataRow(41.311081, 69.240562, 41.311081, 69.240562, 0)]
+    [DataRow(41.311081, 69.240562, 39.654167, 66.959722, 266_700)]
+    [DataRow(0, 0, 0, 180, 20_015_087)]
+    [DataRow(-33.86, 151.2, -33.86, -170, 3_560_000)]
+    public void Masofa(double k1, double u1, double k2, double u2, double metr)
+    {
+        TaskRunner.Run("Vazifa125", "0, 0", "tamom");
+        var tur = TaskRunner.Type("Vazifa125", "Koordinata", "record struct");
+        var masofa = tur.GetMethod("Masofa", [tur]);
+        Assert.IsNotNull(masofa, "`public double Masofa(Koordinata boshqa)` topilmadi.");
+        var a = Activator.CreateInstance(tur, k1, u1);
+        var b = Activator.CreateInstance(tur, k2, u2);
+        var borish = (double)masofa.Invoke(a, [b])!;
+        Assert.AreEqual(metr, borish, metr * 0.001 + 0.001, "Masofa noto'g'ri. Graduslar radianga o'tkazildimi?");
+        Assert.AreEqual(borish, (double)masofa.Invoke(b, [a])!, 0.001, "Borish va qaytish teng bo'lsin.");
+    }
+}

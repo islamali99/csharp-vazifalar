@@ -128,6 +128,11 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa118](vazifalar/Vazifa118) | Kompyuterning yurishi | 14.7 |
 | [Vazifa119](vazifalar/Vazifa119) | G'olib | 14.8 |
 | [Vazifa120](vazifalar/Vazifa120) | X-O o'yini | 14.9 |
+| [Vazifa121](vazifalar/Vazifa121) | So'zlarni sanash | 15.1 |
+| [Vazifa122](vazifalar/Vazifa122) | Birinchi takror | 15.2 |
+| [Vazifa123](vazifalar/Vazifa123) | Two Sum | 15.3 |
+| [Vazifa124](vazifalar/Vazifa124) | Koordinata | 15.4 |
+| [Vazifa125](vazifalar/Vazifa125) | Eng yaqin do'kon | 15.5 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

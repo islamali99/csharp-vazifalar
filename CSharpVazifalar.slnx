@@ -123,5 +123,10 @@
     <Project Path="vazifalar/Vazifa118/Vazifa118.csproj" />
     <Project Path="vazifalar/Vazifa119/Vazifa119.csproj" />
     <Project Path="vazifalar/Vazifa120/Vazifa120.csproj" />
+    <Project Path="vazifalar/Vazifa121/Vazifa121.csproj" />
+    <Project Path="vazifalar/Vazifa122/Vazifa122.csproj" />
+    <Project Path="vazifalar/Vazifa123/Vazifa123.csproj" />
+    <Project Path="vazifalar/Vazifa124/Vazifa124.csproj" />
+    <Project Path="vazifalar/Vazifa125/Vazifa125.csproj" />
   </Folder>
 </Solution>
