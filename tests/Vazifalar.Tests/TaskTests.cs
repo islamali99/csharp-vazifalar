@@ -1942,3 +1942,191 @@ public sealed class Vazifa89Tests
         TaskRunner.Lines([javob], lines);
     }
 }
+
+[TestClass]
+public sealed class Vazifa90Tests
+{
+    [TestMethod]
+    [DataRow("olma anor nok", 3, 11, "nok anor olma")]
+    [DataRow("salom", 1, 5, "salom", DisplayName = "Bitta so'z")]
+    [DataRow("a bb a", 3, 4, "a bb a")]
+    [DataRow("bir ikki uch besh", 4, 14, "besh uch ikki bir")]
+    public void Sozlar(string qator, int soni, int harflar, string teskari)
+    {
+        // A space after the last word is fine.
+        var lines = TaskRunner.Run("Vazifa90", qator).Select(l => l.TrimEnd()).ToArray();
+        var code = TaskRunner.Source("Vazifa90");
+        TaskRunner.Has(code, @"\bforeach\s*\(", "Harflarni `foreach` bilan sanang.");
+        TaskRunner.Has(code, @"--|-=\s*1", "Teskari tartib uchun kamayuvchi `for` ishlating.");
+        Assert.DoesNotContain("Reverse(", code, "`Reverse` ishlatmang, `for` bilan orqasidan yuring.");
+        TaskRunner.Lines([$"Soni: {soni}", $"Harflar: {harflar}", $"Teskari: {teskari}"], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa91Tests
+{
+    [TestMethod]
+    [DataRow("4 -2 7", -2, "yo'q")]
+    [DataRow("1 3 3 8", 1, "ha", DisplayName = "Teng qo'shnilar")]
+    [DataRow("5", 5, "ha", DisplayName = "Bitta son")]
+    [DataRow("9 8 7", 7, "yo'q", DisplayName = "Eng kichigi oxirida")]
+    [DataRow("1 2 3 2", 1, "yo'q", DisplayName = "Oxirgisi buzadi")]
+    public void Dastur(string sonlar, int kichik, string osuvchi)
+        => TaskRunner.Lines([$"Eng kichik: {kichik}", $"O'suvchi: {osuvchi}"], TaskRunner.Run("Vazifa91", sonlar));
+
+    [TestMethod]
+    public void Metodlar()
+    {
+        TaskRunner.Run("Vazifa91", "1");
+        var tur = TaskRunner.Type("Vazifa91", "Sonlar", "static class");
+        var kichik = tur.GetMethod("EngKichik", [typeof(int[])]);
+        Assert.IsNotNull(kichik, "`public static int EngKichik(int[] a)` topilmadi.");
+        Assert.AreEqual(int.MinValue, kichik.Invoke(null, [new[] { int.MaxValue, 0, int.MinValue }]));
+        var xato = Assert.Throws<System.Reflection.TargetInvocationException>(() => kichik.Invoke(null, [Array.Empty<int>()]));
+        Assert.IsInstanceOfType<ArgumentException>(xato.InnerException, "Bo'sh massivda `ArgumentException` bo'lsin.");
+
+        var osuvchi = tur.GetMethod("Osuvchi", [typeof(int[])]);
+        Assert.IsNotNull(osuvchi, "`public static bool Osuvchi(int[] a)` topilmadi.");
+        Assert.AreEqual(true, osuvchi.Invoke(null, [Array.Empty<int>()]), "Bo'sh massiv o'suvchi hisoblanadi.");
+        Assert.AreEqual(false, osuvchi.Invoke(null, [new[] { 2, 1 }]));
+    }
+}
+
+[TestClass]
+public sealed class Vazifa92Tests
+{
+    [TestMethod]
+    [DataRow("1 1 2 5 5 5", "1 2 5")]
+    [DataRow("7", "7", DisplayName = "Bitta son")]
+    [DataRow("4 4 4 4", "4", DisplayName = "Hammasi bir xil")]
+    [DataRow("1 2 3", "1 2 3", DisplayName = "Takror yo'q")]
+    [DataRow("-3 -3 0 0 9", "-3 0 9", DisplayName = "Manfiy sonlar")]
+    public void Takrorsiz(string sonlar, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa92", sonlar);
+        int[] kutilgan = [.. javob.Split(' ').Select(int.Parse)];
+        var metod = TaskRunner.Type("Vazifa92", "Sonlar", "static class").GetMethod("Takrorsiz", [typeof(int[])]);
+        Assert.IsNotNull(metod, "`public static int Takrorsiz(int[] a)` topilmadi.");
+        int[] a = [.. sonlar.Split(' ').Select(int.Parse)];
+        Assert.AreEqual(kutilgan.Length, metod.Invoke(null, [a]), "`Takrorsiz` nechta har xil son borligini qaytarsin.");
+        CollectionAssert.AreEqual(kutilgan, a[..kutilgan.Length], "Har xil sonlar berilgan massivning boshida tursin.");
+        Assert.AreEqual(0, metod.Invoke(null, [Array.Empty<int>()]), "Bo'sh massivda 0 qaytsin.");
+        TaskRunner.Lines([$"Soni: {kutilgan.Length}", javob], lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa93Tests
+{
+    [TestMethod]
+    [DataRow("1 3 7 4 9", "Cho'qqi: 7, indeksi 2")]
+    [DataRow("5 5 5", "Cho'qqi yo'q", DisplayName = "Hammasi teng")]
+    [DataRow("9 2 5", "Cho'qqi: 9, indeksi 0", DisplayName = "Boshida")]
+    [DataRow("1 2 3", "Cho'qqi: 3, indeksi 2", DisplayName = "Oxirida")]
+    [DataRow("-8", "Cho'qqi: -8, indeksi 0", DisplayName = "Bitta son")]
+    [DataRow("1 4 4 1", "Cho'qqi yo'q", DisplayName = "Ikkita teng tepa")]
+    [DataRow("2 2 3 1", "Cho'qqi: 3, indeksi 2")]
+    [DataRow("4 4", "Cho'qqi yo'q")]
+    public void Choqqi(string sonlar, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa93", sonlar));
+}
+
+[TestClass]
+public sealed class Vazifa94Tests
+{
+    [TestMethod]
+    [DataRow("3|8|5|2|", "Soni: 4|8 2 3 5")]
+    [DataRow("", "Son yo'q", DisplayName = "Darrov bo'sh qator")]
+    [DataRow("-3|0|7|-4|", "Soni: 4|0 -4 -3 7", DisplayName = "Manfiy va nol")]
+    [DataRow("1|3|", "Soni: 2|1 3", DisplayName = "Faqat toq")]
+    [DataRow("2|2|1||9", "Soni: 3|2 2 1", DisplayName = "Bo'sh qatordan keyin o'qilmaydi")]
+    [DataRow("6|5", "Soni: 2|6 5", DisplayName = "Bo'sh qatorsiz tugadi")]
+    public void Juftlar(string kirish, string javob)
+    {
+        // A space after the last number is fine.
+        var lines = TaskRunner.Run("Vazifa94", kirish.Split('|')).Select(l => l.TrimEnd()).ToArray();
+        TaskRunner.Has(TaskRunner.Source("Vazifa94"), @"\bList\s*<\s*int\s*>", "Sonlarni `List<int>` da saqlang.");
+        TaskRunner.Lines(javob.Split('|'), lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa95Tests
+{
+    [TestMethod]
+    [DataRow("qosh non|qosh olma|joyla 0 sut|chiqar|ochir guruch|qisqa 3|chiqar|tamom", "sut, non, olma|Topilmadi: guruch|2 ta o'chdi|olma")]
+    [DataRow("chiqar|tamom", "Bo'sh", DisplayName = "Bo'sh ro'yxat")]
+    [DataRow("qosh a|qosh b|joyla 2 un|joyla 9 x|joyla -1 y|chiqar|tamom", "Noto'g'ri joy|Noto'g'ri joy|a, b, un", DisplayName = "Joylash chegarasi")]
+    [DataRow("qosh non|qosh sut|qosh non|ochir non|chiqar|tamom", "sut, non", DisplayName = "Faqat birinchisi o'chadi")]
+    [DataRow("qosh un|qosh un|qosh un|qisqa 2|chiqar|qisqa 5|tamom", "3 ta o'chdi|Bo'sh|0 ta o'chdi", DisplayName = "Yonma-yon qisqalar")]
+    [DataRow("joyla 0 choy|chiqar|tamom|qosh kech|chiqar", "choy", DisplayName = "tamom dan keyin o'qilmaydi")]
+    public void Buyruqlar(string kirish, string javob)
+    {
+        var lines = TaskRunner.Run("Vazifa95", kirish.Split('|'));
+        TaskRunner.Has(TaskRunner.Source("Vazifa95"), @"\bList\s*<\s*string\s*>", "Ishlarni `List<string>` da saqlang.");
+        TaskRunner.Lines(javob.Split('|'), lines);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa96Tests
+{
+    [TestMethod]
+    [DataRow("4 -2 7", "Farq: 9")]
+    [DataRow("5", "Farq: 0", DisplayName = "Bitta son")]
+    [DataRow("-3 -8 -5", "Farq: 5", DisplayName = "Hammasi manfiy")]
+    [DataRow("", "Xato: massiv bo'sh", DisplayName = "Bo'sh qator")]
+    [DataRow("2147483647 -1", "Xato: javob int ga sig'madi", DisplayName = "Sig'maydi")]
+    [DataRow("2147483647 0", "Farq: 2147483647", DisplayName = "Chegarada sig'adi")]
+    public void Dastur(string sonlar, string javob)
+        => TaskRunner.Lines([javob], TaskRunner.Run("Vazifa96", sonlar));
+
+    [TestMethod]
+    public void Metod_xato_beradi()
+    {
+        TaskRunner.Run("Vazifa96", "1");
+        var farq = TaskRunner.Type("Vazifa96", "Sonlar", "static class").GetMethod("Farq", [typeof(int[])]);
+        Assert.IsNotNull(farq, "`public static int Farq(int[] a)` topilmadi.");
+        Assert.AreEqual(9, farq.Invoke(null, [new[] { 4, -2, 7 }]));
+        Xato<ArgumentException>([], "Bo'sh massivda `ArgumentException` bo'lsin.");
+        Xato<ArgumentException>(null, "`null` da `ArgumentException` bo'lsin.");
+        Xato<OverflowException>([int.MinValue, int.MaxValue], "Sig'masa `OverflowException` bo'lsin.");
+
+        void Xato<T>(int[]? a, string izoh)
+        {
+            Exception? xato = null;
+            try
+            {
+                farq.Invoke(null, [a]);
+            }
+            catch(System.Reflection.TargetInvocationException e)
+            {
+                xato = e.InnerException;
+            }
+
+            Assert.IsInstanceOfType<T>(xato, izoh);
+        }
+    }
+}
+
+[TestClass]
+public sealed class Vazifa97Tests
+{
+    [TestMethod]
+    [DataRow("O'quvchilar bayrami, 2-qism!", "oquvchilar-bayrami-2-qism")]
+    [DataRow("Informatika", "informatika")]
+    [DataRow("Ochiq   dars", "ochiq-dars", DisplayName = "Ketma-ket bo'sh joy")]
+    [DataRow("  Yangi yil  ", "yangi-yil", DisplayName = "Chetlarida bo'sh joy")]
+    [DataRow("C# - bu nima?", "c-bu-nima", DisplayName = "Belgilar orasida chiziqcha")]
+    [DataRow("Matn!!!", "matn")]
+    [DataRow("2026-yil", "2026-yil")]
+    public void Slug(string sarlavha, string javob)
+    {
+        TaskRunner.Lines([javob], TaskRunner.Run("Vazifa97", sarlavha));
+        var slug = TaskRunner.Type("Vazifa97", "Manzil", "static class").GetMethod("Slug", [typeof(string)]);
+        Assert.IsNotNull(slug, "`public static string Slug(string sarlavha)` topilmadi.");
+        Assert.AreEqual(javob, slug.Invoke(null, [sarlavha]));
+        Assert.AreEqual("", slug.Invoke(null, [""]), "Bo'sh sarlavhadan bo'sh matn chiqsin.");
+    }
+}
