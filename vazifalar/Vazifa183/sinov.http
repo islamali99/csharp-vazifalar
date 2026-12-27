@@ -1,0 +1,22 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/eslatmalar
+Content-Type: application/json
+
+{ "sarlavha": "Non", "matn": "2 ta" }
+
+###
+PUT {{server}}/api/eslatmalar/1
+Content-Type: application/json
+
+{ "sarlavha": "Sut" }
+
+###
+PATCH {{server}}/api/eslatmalar/1
+Content-Type: application/json
+
+{ "matn": "3 ta" }
+
+###
+GET {{server}}/api/eslatmalar/1

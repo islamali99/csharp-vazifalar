@@ -185,5 +185,7 @@
     <Project Path="vazifalar/Vazifa180/Vazifa180.csproj" />
     <Project Path="vazifalar/Vazifa181/Vazifa181.csproj" />
     <Project Path="vazifalar/Vazifa182/Vazifa182.csproj" />
+    <Project Path="vazifalar/Vazifa183/Vazifa183.csproj" />
+    <Project Path="vazifalar/Vazifa184/Vazifa184.csproj" />
   </Folder>
 </Solution>

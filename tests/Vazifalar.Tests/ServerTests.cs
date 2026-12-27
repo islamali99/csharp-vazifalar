@@ -926,3 +926,174 @@ public sealed class Vazifa182Tests : ServerTest
         static string Yoz(string m) => System.Buffers.Text.Base64Url.EncodeToString(System.Text.Encoding.UTF8.GetBytes(m));
     }
 }
+
+[TestClass]
+public sealed class Vazifa183Tests : ServerTest
+{
+    private const string Yol = "/api/eslatmalar";
+
+    [TestMethod]
+    public async Task Yaratish()
+    {
+        var server = await Yoq("Vazifa183");
+        var oldin = DateTimeOffset.UtcNow.AddSeconds(-1);
+        var e = Oqi(await server.Post(Yol, """{ "sarlavha": "Non", "matn": "2 ta", "yaratildi": "2001-01-01T00:00:00Z" }"""), HttpStatusCode.Created, "POST");
+        Assert.AreEqual((1, "Non", "2 ta"), (e.Id, e.Sarlavha, e.Matn));
+        Assert.AreEqual(e.Yaratildi, e.Ozgardi, "Yangi eslatmada ikki sana teng.");
+        Assert.IsTrue(e.Yaratildi >= oldin && e.Yaratildi <= DateTimeOffset.UtcNow.AddSeconds(1), $"`yaratildi` hozirgi vaqt (UTC) bo'lsin, sizda `{e.Yaratildi:O}`.");
+        Assert.IsNull(Oqi(await server.Post(Yol, """{ "sarlavha": "Sut" }"""), HttpStatusCode.Created, "Matnsiz POST").Matn);
+        Assert.AreEqual(e, Oqi(await server.Get(Yol + "/1"), HttpStatusCode.OK, "GET"));
+
+        foreach(var tana in new[] { "{}", """{ "sarlavha": "" }""", """{ "matn": "2 ta" }""" })
+        {
+            Kod(HttpStatusCode.BadRequest, await server.Post(Yol, tana), $"POST {tana}");
+            Kod(HttpStatusCode.BadRequest, await Sora(server, HttpMethod.Put, "/1", tana), $"PUT {tana}");
+        }
+        Kod(HttpStatusCode.BadRequest, await Sora(server, HttpMethod.Patch, "/1", """{ "sarlavha": "" }"""), "PATCH bo'sh sarlavha bilan");
+        Assert.AreEqual(e, Oqi(await server.Get(Yol + "/1"), HttpStatusCode.OK, "Noto'g'ri so'rovlardan keyin"));
+    }
+
+    [TestMethod]
+    public async Task Almashtirish()
+    {
+        var server = await Yoq("Vazifa183");
+        var asl = Oqi(await server.Post(Yol, """{ "sarlavha": "Non", "matn": "2 ta" }"""), HttpStatusCode.Created, "POST");
+        await Task.Delay(30);
+        Tekshir(await Sora(server, HttpMethod.Put, "/1", """{ "sarlavha": "Non", "matn": "2 ta" }"""), "PUT, xuddi shu qiymatlar bilan");
+        Assert.AreEqual(asl, Oqi(await server.Get(Yol + "/1"), HttpStatusCode.OK, "GET"), "Hech narsa o'zgarmadi: `ozgardi` ham eskisi bo'lsin.");
+
+        var javob = Oqi(await Sora(server, HttpMethod.Put, "/1", """{ "id": 7, "sarlavha": "Sut", "yaratildi": "2001-01-01T00:00:00Z" }"""), HttpStatusCode.OK, "PUT");
+        var yangi = Oqi(await server.Get(Yol + "/1"), HttpStatusCode.OK, "GET");
+        Assert.AreEqual(yangi, javob, "PUT javobi bazadagi bilan bir xil bo'lsin.");
+        Assert.AreEqual((1, "Sut", null), (yangi.Id, yangi.Sarlavha, yangi.Matn), "PUT to'liq almashtiradi.");
+        Assert.AreEqual(asl.Yaratildi, yangi.Yaratildi, "`yaratildi` o'zgarmasin.");
+        Assert.IsGreaterThan(asl.Ozgardi, yangi.Ozgardi, "`ozgardi` yangilansin.");
+    }
+
+    [TestMethod]
+    public async Task QisminiOzgartirish()
+    {
+        var server = await Yoq("Vazifa183");
+        var asl = Oqi(await server.Post(Yol, """{ "sarlavha": "Non", "matn": "2 ta" }"""), HttpStatusCode.Created, "POST");
+        await Task.Delay(30);
+        foreach(var tana in new[] { "{}", """{ "matn": null }""", """{ "matn": "2 ta" }""" })
+        {
+            Assert.AreEqual(asl, Oqi(await Sora(server, HttpMethod.Patch, "/1", tana), HttpStatusCode.OK, $"PATCH {tana}"), $"PATCH {tana}: hech narsa o'zgarmasin.");
+        }
+        var javob = Oqi(await Sora(server, HttpMethod.Patch, "/1", """{ "matn": "3 ta" }"""), HttpStatusCode.OK, "PATCH");
+        Assert.AreEqual(("Non", "3 ta", asl.Yaratildi), (javob.Sarlavha, javob.Matn, javob.Yaratildi));
+        Assert.IsGreaterThan(asl.Ozgardi, javob.Ozgardi, "`ozgardi` yangilansin.");
+        Assert.AreEqual(javob, Oqi(await server.Get(Yol + "/1"), HttpStatusCode.OK, "GET"));
+        Assert.AreEqual(("Sut", "3 ta"), Oqi(await Sora(server, HttpMethod.Patch, "/1", """{ "sarlavha": "Sut" }"""), HttpStatusCode.OK, "PATCH") is var s ? (s.Sarlavha, s.Matn) : default);
+    }
+
+    [TestMethod]
+    public async Task YoqVaQaytaIshgaTushish()
+    {
+        Eslatma e;
+        using(var server = await ServerRunner.Start("Vazifa183", Papka))
+        {
+            Kod(HttpStatusCode.NotFound, await server.Get(Yol + "/1"), "GET");
+            Kod(HttpStatusCode.NotFound, await Sora(server, HttpMethod.Put, "/1", """{ "sarlavha": "Non" }"""), "PUT");
+            Kod(HttpStatusCode.NotFound, await Sora(server, HttpMethod.Patch, "/1", """{ "sarlavha": "Non" }"""), "PATCH");
+            e = Oqi(await server.Post(Yol, """{ "sarlavha": "Non" }"""), HttpStatusCode.Created, "POST");
+        }
+
+        Assert.IsTrue(File.Exists(Path.Combine(Papka, "eslatma.db")), "Baza fayli `eslatma.db` bo'lsin.");
+        Assert.AreEqual(e, Oqi(await (await Yoq("Vazifa183")).Get(Yol + "/1"), HttpStatusCode.OK, "Qayta ishga tushgandan keyin"));
+    }
+
+    private static Task<Javob> Sora(ServerRunner server, HttpMethod usul, string yol, string tana)
+        => server.Send(new(usul, Yol + yol) { Content = new StringContent(tana, System.Text.Encoding.UTF8, "application/json") });
+
+    private static void Tekshir(Javob javob, string nima) => Oqi(javob, HttpStatusCode.OK, nima);
+
+    private static Eslatma Oqi(Javob javob, HttpStatusCode kod, string nima)
+    {
+        Kod(kod, javob, nima);
+        var e = JsonSerializer.Deserialize<Eslatma>(javob.Tana, JsonSerializerOptions.Web)!;
+        Assert.AreEqual(TimeSpan.Zero, e.Ozgardi.Offset, $"{nima}: sana UTC da bo'lsin.");
+        return e;
+    }
+
+    private sealed record Eslatma(int Id, string Sarlavha, string? Matn, DateTimeOffset Yaratildi, DateTimeOffset Ozgardi);
+}
+
+[TestClass]
+public sealed class Vazifa184Tests : ServerTest
+{
+    [TestMethod]
+    public async Task SinfVaOquvchilar()
+    {
+        var server = await Yoq("Vazifa184");
+        Json("[]", await server.Get("/api/sinflar"), "Boshida bo'sh");
+        await Toldir(server);
+        Json("""[{ "id": 1, "nom": "5-A", "soni": 2 }, { "id": 2, "nom": "5-B", "soni": 1 }, { "id": 3, "nom": "6-A", "soni": 0 }]""", await server.Get("/api/sinflar"), "Ro'yxat");
+        Json("""{ "id": 1, "nom": "5-A", "oquvchilar": [{ "id": 1, "ism": "Ali" }, { "id": 3, "ism": "Guli" }] }""", await server.Get("/api/sinflar/1"), "Bitta sinf");
+        Json("""{ "id": 3, "nom": "6-A", "oquvchilar": [] }""", await server.Get("/api/sinflar/3"), "Bo'sh sinf");
+    }
+
+    [TestMethod]
+    public async Task Kochirish()
+    {
+        var server = await Yoq("Vazifa184");
+        await Toldir(server);
+        Kod(HttpStatusCode.NoContent, await Otkaz(server, 1, 2), "Ali 5-B ga");
+        Json("""{ "id": 2, "nom": "5-B", "oquvchilar": [{ "id": 1, "ism": "Ali" }, { "id": 2, "ism": "Vali" }] }""", await server.Get("/api/sinflar/2"), "Yangi sinfi");
+        Json("""{ "id": 1, "nom": "5-A", "oquvchilar": [{ "id": 3, "ism": "Guli" }] }""", await server.Get("/api/sinflar/1"), "Eski sinfi");
+        Kod(HttpStatusCode.NotFound, await Otkaz(server, 3, 99), "Yo'q sinfga o'tkazish");
+        Kod(HttpStatusCode.NotFound, await Otkaz(server, 99, 1), "Yo'q o'quvchini o'tkazish");
+        Json("""{ "id": 1, "nom": "5-A", "oquvchilar": [{ "id": 3, "ism": "Guli" }] }""", await server.Get("/api/sinflar/1"), "Guli joyida qolsin");
+    }
+
+    [TestMethod]
+    public async Task Ochirish()
+    {
+        var server = await Yoq("Vazifa184");
+        await Toldir(server);
+        Kod(HttpStatusCode.Conflict, await Ochir(server, "/api/sinflar/1"), "O'quvchisi bor sinf");
+        Json("""{ "id": 1, "nom": "5-A", "oquvchilar": [{ "id": 1, "ism": "Ali" }, { "id": 3, "ism": "Guli" }] }""", await server.Get("/api/sinflar/1"), "Hech kim yo'qolmasin");
+        Kod(HttpStatusCode.NoContent, await Ochir(server, "/api/sinflar/3"), "Bo'sh sinf");
+        Kod(HttpStatusCode.NoContent, await Ochir(server, "/api/oquvchilar/2"), "O'quvchi");
+        Kod(HttpStatusCode.NoContent, await Ochir(server, "/api/sinflar/2"), "Bo'shab qolgan sinf");
+        Json("""[{ "id": 1, "nom": "5-A", "soni": 2 }]""", await server.Get("/api/sinflar"), "Oxirida");
+    }
+
+    [TestMethod]
+    public async Task YoqVaQaytaIshgaTushish()
+    {
+        using(var server = await ServerRunner.Start("Vazifa184", Papka))
+        {
+            Kod(HttpStatusCode.NotFound, await server.Get("/api/sinflar/1"), "GET");
+            Kod(HttpStatusCode.NotFound, await server.Post("/api/sinflar/1/oquvchilar", """{ "ism": "Ali" }"""), "Yo'q sinfga o'quvchi");
+            Kod(HttpStatusCode.NotFound, await Ochir(server, "/api/sinflar/1"), "DELETE sinf");
+            Kod(HttpStatusCode.NotFound, await Ochir(server, "/api/oquvchilar/1"), "DELETE o'quvchi");
+            await Toldir(server);
+        }
+
+        Assert.IsTrue(File.Exists(Path.Combine(Papka, "maktab.db")), "Baza fayli `maktab.db` bo'lsin.");
+        var qayta = await Yoq("Vazifa184");
+        Json("""{ "id": 2, "nom": "5-B", "oquvchilar": [{ "id": 2, "ism": "Vali" }] }""", await qayta.Get("/api/sinflar/2"), "Qayta ishga tushgandan keyin");
+    }
+
+    private static async Task Toldir(ServerRunner server)
+    {
+        foreach(var (id, nom) in new[] { (1, "5-A"), (2, "5-B"), (3, "6-A") })
+        {
+            var javob = await server.Post("/api/sinflar", $$"""{ "nom": "{{nom}}" }""");
+            Kod(HttpStatusCode.Created, javob, "Yangi sinf");
+            Json($$"""{ "id": {{id}}, "nom": "{{nom}}" }""", javob, "Yangi sinf");
+        }
+        foreach(var (id, ism, sinf) in new[] { (1, "Ali", 1), (2, "Vali", 2), (3, "Guli", 1) })
+        {
+            var javob = await server.Post($"/api/sinflar/{sinf}/oquvchilar", $$"""{ "ism": "{{ism}}" }""");
+            Kod(HttpStatusCode.Created, javob, "Yangi o'quvchi");
+            Json($$"""{ "id": {{id}}, "ism": "{{ism}}" }""", javob, "Yangi o'quvchi");
+        }
+    }
+
+    private static Task<Javob> Otkaz(ServerRunner server, int oquvchi, int sinf)
+        => server.Send(new(HttpMethod.Put, $"/api/oquvchilar/{oquvchi}/sinf") { Content = new StringContent($$"""{ "sinfId": {{sinf}} }""", System.Text.Encoding.UTF8, "application/json") });
+
+    private static Task<Javob> Ochir(ServerRunner server, string yol) => server.Send(new(HttpMethod.Delete, yol));
+}

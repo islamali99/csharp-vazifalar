@@ -190,6 +190,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa180](vazifalar/Vazifa180) | Kitob qidiruvi | 19.17 |
 | [Vazifa181](vazifalar/Vazifa181) | Token tekshiruvchi | 20.3 |
 | [Vazifa182](vazifalar/Vazifa182) | Kutubxona: kim nima qila oladi | 20.4 |
+| [Vazifa183](vazifalar/Vazifa183) | Eslatmalar: ikki sana | 21.1-21.3 |
+| [Vazifa184](vazifalar/Vazifa184) | Sinflar va o'quvchilar | 21.4-21.5 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
