@@ -3552,3 +3552,184 @@ public sealed class Vazifa143Tests
         Assert.DoesNotContain("Dispose", kod, "`Program.cs` da `Dispose` ni qo'lda chaqirmang, `using` o'zi chaqiradi.");
     }
 }
+
+[TestClass]
+public sealed class Vazifa155Tests
+{
+    [TestMethod]
+    [DataRow("o'n ikki|12|6", "Yoshingiz?|Bu son emas|Yoshingiz?|Sinfingiz?|Yosh: 12, sinf: 6", DisplayName = "README misoli")]
+    [DataRow("15|9", "Yoshingiz?|Sinfingiz?|Yosh: 15, sinf: 9", DisplayName = "Birinchi urinishda")]
+    [DataRow("|1.5|10|a|4", "Yoshingiz?|Bu son emas|Yoshingiz?|Bu son emas|Yoshingiz?|Sinfingiz?|Bu son emas|Sinfingiz?|Yosh: 10, sinf: 4", DisplayName = "Bo'sh qator va kasr son")]
+    public void Suhbat(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa155", kirish.Split('|')));
+
+    [TestMethod]
+    public void Klaviaturasiz()
+    {
+        TaskRunner.Run("Vazifa155", "1", "1");
+        var metod = TaskRunner.Type("Vazifa155", "Sorov", "static class").GetMethod("SonSora", [typeof(string), typeof(Func<string?>), typeof(Action<string>)]);
+        Assert.IsNotNull(metod, "`public static int SonSora(string savol, Func<string?> kirish, Action<string> chiqish)` topilmadi.");
+        Queue<string?> javoblar = new(["yo'q", "-7", "99"]);
+        List<string> ekran = [];
+        Func<string?> kirish = javoblar.Dequeue;
+        Action<string> chiqish = ekran.Add;
+        Assert.AreEqual(-7, metod.Invoke(null, ["Son?", kirish, chiqish]));
+        Assert.AreEqual("Son?|Bu son emas|Son?", string.Join("|", ekran), "Hamma yozuv `chiqish` orqali chiqsin.");
+        Assert.HasCount(1, javoblar, "Son topilgach, `kirish` boshqa chaqirilmasin.");
+
+        var soralgan = 0;
+        Func<string?> hechKim = () => ++soralgan > 50 ? throw new AssertFailedException("`kirish` `null` qaytarsa, metod to'xtasin.") : null;
+        Assert.AreEqual(0, metod.Invoke(null, ["Son?", hechKim, chiqish]), "`null` kelsa, `0` qaytaring.");
+        Assert.DoesNotContain("Console", TaskRunner.Source("Vazifa155", "Sorov.cs"), "`Sorov.cs` da `Console` bo'lmasin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa156Tests
+{
+    [TestMethod]
+    [DataRow("olma 12000|nok 18000 yarim|non 4000 chegirma 500|tamom", "olma: 12000|nok: 9000|non: 3500", DisplayName = "README misoli")]
+    [DataRow("a 99 yarim|b 300 chegirma 500|c 500 chegirma 500|tamom", "a: 49|b: 0|c: 0", DisplayName = "Toq narx va katta chegirma")]
+    [DataRow("a 100 chegirma 10|b 100 chegirma 20|c 100|tamom", "a: 90|b: 80|c: 100", DisplayName = "Har birining chegirmasi o'ziniki")]
+    public void Narxlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa156", kirish.Split('|')));
+
+    [TestMethod]
+    public void Boshqa_aksiya()
+    {
+        TaskRunner.Run("Vazifa156", "a 1", "tamom");
+        var tur = TaskRunner.Type("Vazifa156", "Mahsulot", "class");
+        var aksiya = tur.GetProperty("Aksiya");
+        Assert.IsNotNull(aksiya, "`public Func<int, int>? Aksiya { get; set; }` topilmadi.");
+        Assert.AreEqual(typeof(Func<int, int>), aksiya.PropertyType, "`Aksiya` turi `Func<int, int>` bo'lsin.");
+        Assert.IsFalse(tur.GetProperty("Narx")?.CanWrite ?? true, "`Narx` faqat o'qiladigan property bo'lsin.");
+        var yakuniy = tur.GetMethod("YakuniyNarx", []);
+        Assert.IsNotNull(yakuniy, "`public int YakuniyNarx()` topilmadi.");
+        var birinchi = Activator.CreateInstance(tur, "choy", 700);
+        var ikkinchi = Activator.CreateInstance(tur, "kofe", 700);
+        Func<int, int> ikkiBarobar = narx => narx * 2;
+        aksiya.SetValue(birinchi, ikkiBarobar);
+        Assert.AreEqual(1400, yakuniy.Invoke(birinchi, []));
+        Assert.AreEqual(700, yakuniy.Invoke(ikkinchi, []), "Bitta mahsulotning aksiyasi boshqasiga o'tib ketdi.");
+        aksiya.SetValue(birinchi, null);
+        Assert.AreEqual(700, yakuniy.Invoke(birinchi, []), "Aksiya olib tashlansa, narx o'z holiga qaytsin.");
+        var kod = TaskRunner.Source("Vazifa156", "Mahsulot.cs");
+        Assert.IsFalse(kod.Contains("yarim") || kod.Contains("chegirma"), "`Mahsulot.cs` aksiya turlarini bilmasin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa157Tests
+{
+    [TestMethod]
+    [DataRow("4 7 10 3|Salom Dunyo", "[ 4, 10 ]|[ S, D ]", DisplayName = "README misoli")]
+    [DataRow("1 3|kichik", "[ ]|[ ]", DisplayName = "Mos narsa yo'q")]
+    [DataRow("-2 0 5|A", "[ -2, 0 ]|[ A ]", DisplayName = "Bitta harf")]
+    public void Natija(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa157", kirish.Split('|')));
+
+    [TestMethod]
+    public void Har_qanday_tur()
+    {
+        TaskRunner.Run("Vazifa157", "1", "a");
+        var tur = TaskRunner.Type("Vazifa157", "Kengaytma", "static class");
+        var filtr = tur.GetMethod("Filtr");
+        var matn = tur.GetMethod("Matn");
+        Assert.IsTrue(filtr is { IsGenericMethodDefinition: true }, "`Filtr<T>` topilmadi.");
+        Assert.IsTrue(matn is { IsGenericMethodDefinition: true }, "`Matn<T>` topilmadi.");
+        Assert.AreEqual(typeof(Predicate<>), filtr.GetParameters()[^1].ParameterType.GetGenericTypeDefinition(), "Shart `Predicate<T>` bo'lsin.");
+
+        var tekshirildi = 0;
+        Predicate<string> uzunmi = soz =>
+        {
+            tekshirildi++;
+            return soz.Length > 2;
+        };
+        var natija = (IEnumerable<string>)filtr.MakeGenericMethod(typeof(string)).Invoke(null, [new[] { "ha", "olma", "nok" }, uzunmi])!;
+        Assert.AreEqual(0, tekshirildi, "So'ralmaguncha `shart` chaqirilmasin: `yield return` ishlating.");
+        Assert.AreEqual("[ olma, nok ]", matn.MakeGenericMethod(typeof(string)).Invoke(null, [natija]));
+        Assert.AreEqual(3, tekshirildi, "`Matn` manbani bir martadan ko'p aylandi.");
+        Assert.DoesNotMatchRegex(@"\.\s*Where\s*\(", TaskRunner.Source("Vazifa157", "Kengaytma.cs"), "Tayyor `Where` ni ishlatmang.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa158Tests
+{
+    [TestMethod]
+    [DataRow("kirim 50000|yech 30000|yech 15000|yech 9000|tamom", "Diqqat: 5000 so'm qoldi|Pul yetmadi|Qoldiq: 5000", DisplayName = "README misoli")]
+    [DataRow("kirim 20000|yech 10000|yech 1|tamom", "Diqqat: 9999 so'm qoldi|Qoldiq: 9999", DisplayName = "Aynan 10000 kam emas")]
+    [DataRow("kirim 500|yech 500|yech 1|tamom", "Diqqat: 0 so'm qoldi|Pul yetmadi|Qoldiq: 0", DisplayName = "Hammasini yechish")]
+    [DataRow("tamom", "Qoldiq: 0")]
+    public void Buyruqlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa158", kirish.Split('|')));
+
+    [TestMethod]
+    public void Obunachilar()
+    {
+        TaskRunner.Run("Vazifa158", "tamom");
+        var tur = TaskRunner.Type("Vazifa158", "Hisob", "class");
+        var kamQoldi = tur.GetEvent("KamQoldi");
+        Assert.IsNotNull(kamQoldi, "`public event Action<int>? KamQoldi` topilmadi. `event` so'zi bormi?");
+        Assert.AreEqual(typeof(Action<int>), kamQoldi.EventHandlerType, "`KamQoldi` turi `Action<int>` bo'lsin.");
+        Assert.IsNull(tur.GetProperty("Qoldiq")?.GetSetMethod(), "`Qoldiq` ni tashqaridan o'zgartirib bo'lmasin.");
+        var hisob = Activator.CreateInstance(tur)!;
+        var kirim = tur.GetMethod("Kirim", [typeof(int)])!;
+        var yech = tur.GetMethod("Yech", [typeof(int)])!;
+        kirim.Invoke(hisob, [9000]);
+        Assert.AreEqual(true, yech.Invoke(hisob, [1000]), "Obunachi bo'lmasa ham `Yech` ishlasin: `KamQoldi?.Invoke(...)`.");
+
+        List<string> xabarlar = [];
+        Action<int> birinchi = qoldiq => xabarlar.Add($"a{qoldiq}");
+        Action<int> ikkinchi = qoldiq => xabarlar.Add($"b{qoldiq}");
+        kamQoldi.AddEventHandler(hisob, birinchi);
+        kamQoldi.AddEventHandler(hisob, ikkinchi);
+        Assert.AreEqual(false, yech.Invoke(hisob, [8001]));
+        Assert.IsEmpty(xabarlar, "Pul yechilmagan bo'lsa, xabar berilmasin.");
+        yech.Invoke(hisob, [3000]);
+        kamQoldi.RemoveEventHandler(hisob, birinchi);
+        yech.Invoke(hisob, [5000]);
+        Assert.AreEqual("a5000 b5000 b0", string.Join(" ", xabarlar));
+        Assert.DoesNotContain("Console", TaskRunner.Source("Vazifa158", "Hisob.cs"), "`Hisob.cs` da `Console` bo'lmasin.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa159Tests
+{
+    private readonly List<(object? Kim, EventArgs Nima)> xabarlar = [];
+
+    [TestMethod]
+    [DataRow("Oshxona 20|Sinf 22|Oshxona 25|Sinf 22|Oshxona 24|tamom", "Oshxona: 20 -> 25|Oshxona: 25 -> 24", DisplayName = "README misoli")]
+    [DataRow("Sinf 0|Sinf 5|Sinf 0|tamom", "Sinf: 0 -> 5|Sinf: 5 -> 0", DisplayName = "Nol ham harorat")]
+    [DataRow("Sinf -3|Oshxona -3|Oshxona -4|Sinf -2|tamom", "Oshxona: -3 -> -4|Sinf: -3 -> -2", DisplayName = "Sovuq")]
+    [DataRow("Oshxona 0|Oshxona 0|tamom", "", DisplayName = "O'zgarmadi")]
+    public void Olchovlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|', StringSplitOptions.RemoveEmptyEntries), TaskRunner.Run("Vazifa159", kirish.Split('|')));
+
+    [TestMethod]
+    public void Kim_va_nima()
+    {
+        TaskRunner.Run("Vazifa159", "Sinf 1", "Sinf 2", "tamom");
+        var args = TaskRunner.Type("Vazifa159", "HaroratArgs", "class");
+        var tur = TaskRunner.Type("Vazifa159", "Xona", "class");
+        Assert.IsTrue(args.IsSubclassOf(typeof(EventArgs)), "`HaroratArgs` `EventArgs` dan meros olsin.");
+        var ozgardi = tur.GetEvent("Ozgardi");
+        Assert.IsNotNull(ozgardi, "`public event EventHandler<HaroratArgs>? Ozgardi` topilmadi. `event` so'zi bormi?");
+        Assert.AreEqual(typeof(EventHandler<>).MakeGenericType(args), ozgardi.EventHandlerType, "`Ozgardi` turi `EventHandler<HaroratArgs>` bo'lsin.");
+        var olchov = tur.GetMethod("Olchov", [typeof(int)])!;
+        var xona = Activator.CreateInstance(tur, "Hovli")!;
+        olchov.Invoke(xona, [1]);
+        olchov.Invoke(xona, [2]);
+        ozgardi.AddEventHandler(xona, Delegate.CreateDelegate(ozgardi.EventHandlerType!, this, new EventHandler<EventArgs>(Yozib_ol).Method));
+        olchov.Invoke(xona, [2]);
+        olchov.Invoke(xona, [9]);
+        Assert.HasCount(1, xabarlar, "Harorat o'zgarganda bitta xabar kelsin.");
+        Assert.AreSame(xona, xabarlar[0].Kim, "`sender` ga `this` ni bering.");
+        Assert.AreEqual(2, args.GetProperty("Eski")?.GetValue(xabarlar[0].Nima));
+        Assert.AreEqual(9, args.GetProperty("Yangi")?.GetValue(xabarlar[0].Nima));
+        Assert.DoesNotContain("Console", TaskRunner.Source("Vazifa159", "Xona.cs"), "`Xona.cs` da `Console` bo'lmasin.");
+    }
+
+    private void Yozib_ol(object? kim, EventArgs nima) => xabarlar.Add((kim, nima));
+}

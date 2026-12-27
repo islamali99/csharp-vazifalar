@@ -162,6 +162,11 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa152](vazifalar/Vazifa152) | Omadli son | 17.10 |
 | [Vazifa153](vazifalar/Vazifa153) | Ishlar ro'yxati | 17.12 |
 | [Vazifa154](vazifalar/Vazifa154) | Ruxsatli sayt | 17.14 |
+| [Vazifa155](vazifalar/Vazifa155) | Qaysar so'rovchi | 13.7 |
+| [Vazifa156](vazifalar/Vazifa156) | Aksiyali mahsulot | 13.8 |
+| [Vazifa157](vazifalar/Vazifa157) | Har turga bitta filtr | 13.9 |
+| [Vazifa158](vazifalar/Vazifa158) | Hisob ogohlantiradi | 13.10 |
+| [Vazifa159](vazifalar/Vazifa159) | Harorat o'zgarsa | 13.11 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
