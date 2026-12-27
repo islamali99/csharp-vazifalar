@@ -1,0 +1,13 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/ishlar
+Content-Type: application/json
+
+{ "matn": "Non olish" }
+
+###
+POST {{server}}/ishlar/1/bajar
+
+###
+GET {{server}}/hisobot

@@ -1,0 +1,7 @@
+@server = http://localhost:5100
+
+###
+OPTIONS {{server}}/xabar
+Origin: http://localhost:5200
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type

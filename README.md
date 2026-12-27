@@ -151,6 +151,17 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa141](vazifalar/Vazifa141) | Buyruq natijasi | 16.9 |
 | [Vazifa142](vazifalar/Vazifa142) | Foiz hisobi | 16.11 |
 | [Vazifa143](vazifalar/Vazifa143) | Ochilib yopiladigan teg | 12.10 |
+| [Vazifa144](vazifalar/Vazifa144) | Kalkulyator server | 17.1 |
+| [Vazifa145](vazifalar/Vazifa145) | Chek server | 17.2 |
+| [Vazifa146](vazifalar/Vazifa146) | Kitoblar javoni | 17.3 |
+| [Vazifa147](vazifalar/Vazifa147) | To'lov xabarlari | 17.4 |
+| [Vazifa148](vazifalar/Vazifa148) | Aralash javoblar | 17.5 |
+| [Vazifa149](vazifalar/Vazifa149) | Sirli server | 17.6 |
+| [Vazifa150](vazifalar/Vazifa150) | Xabar matni | 17.7 |
+| [Vazifa151](vazifalar/Vazifa151) | Do'kon sozlamasi | 17.9 |
+| [Vazifa152](vazifalar/Vazifa152) | Omadli son | 17.10 |
+| [Vazifa153](vazifalar/Vazifa153) | Ishlar ro'yxati | 17.12 |
+| [Vazifa154](vazifalar/Vazifa154) | Ruxsatli sayt | 17.14 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
@@ -213,3 +224,5 @@ dotnet test --filter Vazifa02
 **Mening kompyuterimda sonlar boshqacha chiqyapti (`24 000` yoki `24,000`).** Bu kompyuteringizning til sozlamasiga bog'liq (4.4-video). Testlar hamma joyda bir xil sozlamada tekshiradi, shuning uchun xavotir olmang.
 
 **Test xato berdi, nima qilaman?** Xabarni o'qing: unda "Kutilgan natija" va "Sizning natijangiz" yozilgan bo'ladi. Ularni harfma-harf solishtiring.
+
+**Server vazifalarida (Vazifa144 dan) test nima qiladi?** Dasturingizni alohida jarayon qilib yoqadi, unga so'rov yuboradi va oxirida yopadi. Portni test o'zi beradi, shuning uchun `app.Run()` ichiga manzil yozmang.

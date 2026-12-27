@@ -1,0 +1,10 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/kitoblar
+Content-Type: application/json
+
+{ "nomi": "Sariq devni minib", "sahifa": 240 }
+
+###
+GET {{server}}/kitoblar/1
