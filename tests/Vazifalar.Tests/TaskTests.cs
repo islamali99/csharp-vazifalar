@@ -4500,3 +4500,16 @@ public sealed class Vazifa197Tests
     public void Konvert(string kirish, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa197", [.. kirish.Split('|'), ""]));
 }
+
+[TestClass]
+public sealed class Vazifa198Tests
+{
+    [TestMethod]
+    [DataRow("+998 90 123 45 67|90-123-45-67|12345|(91) 000 11 22", "saqlandi: +998 90 123 45 67|bor edi: +998 90 123 45 67|telefon emas: 12345|saqlandi: +998 91 000 11 22|Daftar: +998901234567, +998910001122", DisplayName = "README misoli")]
+    [DataRow("901111111|902222222|903333333|904444444|998 90 222 22 22|abc", "saqlandi: +998 90 111 11 11|saqlandi: +998 90 222 22 22|saqlandi: +998 90 333 33 33|joy yo'q: +998 90 444 44 44|bor edi: +998 90 222 22 22|telefon emas: abc|Daftar: +998901111111, +998902222222, +998903333333", DisplayName = "To'lgan daftar va takror")]
+    [DataRow("99890123456|7 901 234 567 89|9989012345678|keyin aytadi", "telefon emas: 99890123456|telefon emas: 7 901 234 567 89|telefon emas: 9989012345678|telefon emas: keyin aytadi|Daftar: bo'sh", DisplayName = "Uzunligi to'g'ri kelmaydi")]
+    [DataRow("797901234567|tel: 93.555.00.01", "telefon emas: 797901234567|saqlandi: +998 93 555 00 01|Daftar: +998935550001", DisplayName = "12 ta raqam, lekin 998 emas")]
+    [DataRow("\u0669\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667|90 123 45 67", "telefon emas: \u0669\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667|saqlandi: +998 90 123 45 67|Daftar: +998901234567", DisplayName = "Boshqa alifbo raqamlari")]
+    public void Daftar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa198", [.. kirish.Split('|'), ""]));
+}

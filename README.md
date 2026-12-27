@@ -205,6 +205,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa195](vazifalar/Vazifa195) | Kir yuvish navbati | 23.3 |
 | [Vazifa196](vazifalar/Vazifa196) | Keshmi yoki bankmi? | 23.4 |
 | [Vazifa197](vazifalar/Vazifa197) | Konvert ichida nima bor? | 23.7 |
+| [Vazifa198](vazifalar/Vazifa198) | Telefon daftari | 22.15 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
