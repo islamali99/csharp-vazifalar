@@ -1,0 +1,7 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/darslar
+Content-Type: application/json
+
+{ "nom": "C#", "boshlanadi": "14:30:00", "zaxira": "07:15:00" }

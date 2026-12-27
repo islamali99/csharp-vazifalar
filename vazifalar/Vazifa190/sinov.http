@@ -1,0 +1,12 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/buyurtmalar
+Content-Type: application/json
+
+{
+  "mijoz": "Ali",
+  "yetkazish": true,
+  "manzil": "Chilonzor 5",
+  "mahsulotlar": [{ "nom": "Choy", "narx": 30000, "soni": 2 }]
+}

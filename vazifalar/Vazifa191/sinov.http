@@ -1,0 +1,11 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/kassa/kirim
+Content-Type: application/json
+X-Kim: Ali
+
+{ "summa": 5000 }
+
+###
+GET {{server}}/api/jurnal

@@ -1,0 +1,19 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/togaraklar
+Content-Type: application/json
+
+{ "nom": "Shaxmat" }
+
+###
+POST {{server}}/api/oquvchilar
+Content-Type: application/json
+
+{ "ism": "Ali" }
+
+###
+PUT {{server}}/api/togaraklar/1/azolar/1
+
+###
+GET {{server}}/api/togaraklar
