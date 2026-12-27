@@ -4446,3 +4446,70 @@ public sealed class Vazifa193Tests
     public void Rasmlar(string telefon, string bulut, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa193", telefon, bulut));
 }
+
+[TestClass]
+public sealed class Vazifa194Tests
+{
+    [TestMethod]
+    [DataRow("2", "6", "30", "Kutishlar: 2, 4, 8, 16, 30, 30|Jami: 90", DisplayName = "README misoli")]
+    [DataRow("2", "3", "30", "Kutishlar: 2, 4, 8|Jami: 14", DisplayName = "Chegaraga yetmaydi")]
+    [DataRow("5", "0", "30", "Kutishlar: yo'q|Jami: 0", DisplayName = "Urinish yo'q")]
+    [DataRow("50", "2", "30", "Kutishlar: 30, 30|Jami: 60", DisplayName = "Birinchi kutish chegaradan katta")]
+    [DataRow("3", "4", "12", "Kutishlar: 3, 6, 12, 12|Jami: 33", DisplayName = "Chegaraga aynan teng")]
+    [DataRow("1", "100", "60", "Kutishlar: 1, 2, 4, 8, 16, 32, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60|Jami: 5703", DisplayName = "Yuz marta")]
+    [DataRow("1000000", "3", "1000000", "Kutishlar: 1000000, 1000000, 1000000|Jami: 3000000", DisplayName = "Katta sonlar")]
+    public void Kutishlar(string birinchi, string soni, string chegara, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa194", birinchi, soni, chegara));
+}
+
+[TestClass]
+public sealed class Vazifa195Tests
+{
+    [TestMethod]
+    [DataRow("2|qosh|qosh|qosh|keyingi|holat 1|holat 2|keyingi|holat 1|holat 7", "Chipta: 1|Chipta: 2|Joy yo'q|1: tayyorlanyapti|2: navbatda|1: tayyor|7: topilmadi", DisplayName = "README misoli")]
+    [DataRow("1|qosh|qosh|keyingi|qosh|holat 2|holat 3", "Chipta: 1|Joy yo'q|Chipta: 2|2: navbatda|3: topilmadi", DisplayName = "Rad etilgan ish raqam olmaydi")]
+    [DataRow("3|keyingi|qosh|keyingi|keyingi|holat 1|keyingi|qosh|holat 2", "Chipta: 1|1: tayyor|Chipta: 2|2: navbatda", DisplayName = "Bo'sh navbatda keyingi")]
+    [DataRow("0|qosh|holat 1|keyingi|qosh", "Joy yo'q|1: topilmadi|Joy yo'q", DisplayName = "Joyi yo'q kirxona")]
+    [DataRow("3|qosh|qosh|qosh|keyingi|keyingi|holat 1|holat 2|holat 3", "Chipta: 1|Chipta: 2|Chipta: 3|1: tayyor|2: tayyorlanyapti|3: navbatda", DisplayName = "Birinchi kelgan birinchi")]
+    public void Navbat(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa195", [.. kirish.Split('|'), ""]));
+}
+
+[TestClass]
+public sealed class Vazifa196Tests
+{
+    [TestMethod]
+    [DataRow("10|0 dollar|4 dollar|9 yevro|10 dollar|12 tozala yevro|13 yevro|19 dollar|20 dollar", "0 dollar: bank|4 dollar: kesh|9 yevro: bank|10 dollar: bank|13 yevro: bank|19 dollar: kesh|20 dollar: bank", DisplayName = "README misoli")]
+    [DataRow("5|0 dollar|3 dollar|4 dollar|6 dollar", "0 dollar: bank|3 dollar: kesh|4 dollar: kesh|6 dollar: bank", DisplayName = "O'qish muddatni uzaytirmaydi")]
+    [DataRow("5|0 dollar|1 tozala yevro|2 dollar|2 yevro|3 tozala dollar|3 dollar|4 yevro", "0 dollar: bank|2 dollar: kesh|2 yevro: bank|3 dollar: bank|4 yevro: kesh", DisplayName = "Tozalash faqat o'z valyutasiga")]
+    [DataRow("0|1 dollar|1 dollar", "1 dollar: bank|1 dollar: bank", DisplayName = "Nol daqiqalik kesh")]
+    [DataRow("60|100 rubl|159 rubl|160 rubl|219 rubl", "100 rubl: bank|159 rubl: kesh|160 rubl: bank|219 rubl: kesh", DisplayName = "Yangilangan kurs yana to'liq muddat yashaydi")]
+    public void Kesh(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa196", [.. kirish.Split('|'), ""]));
+}
+
+[TestClass]
+public sealed class Vazifa197Tests
+{
+    [TestMethod]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"a1\"}}|{\"ok\":true,\"result\":{\"request_id\":\"a1\",\"verification_status\":{\"status\":\"code_invalid\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"a1\",\"verification_status\":{\"status\":\"code_valid\"}}}|{\"ok\":false,\"error\":\"ACCESS_TOKEN_INVALID\"}", "a1: yuborildi|a1: kod xato|a1: kod to'g'ri|rad etildi: ACCESS_TOKEN_INVALID", DisplayName = "README misoli")]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"b7\",\"verification_status\":{\"status\":\"code_max_attempts_exceeded\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"b8\",\"verification_status\":{\"status\":\"expired\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"b9\",\"verification_status\":null}}", "b7: urinishlar tugadi|b8: muddati o'tgan|b9: yuborildi", DisplayName = "Qolgan holatlar va null")]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"c1\",\"verification_status\":{\"status\":\"code_locked\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"c2\",\"verification_status\":{\"status\":\"code_valid\"}}}", "c1: noma'lum holat (code_locked)|c2: kod to'g'ri", DisplayName = "Noma'lum holatda yiqilmaydi")]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"d4\",\"phone_number\":\"998901234567\",\"request_cost\":0.01,\"delivery_status\":{\"status\":\"read\",\"updated_at\":1740826645},\"verification_status\":{\"status\":\"code_valid\"}}}", "d4: kod to'g'ri", DisplayName = "Ortiqcha maydonlar")]
+    [DataRow("{\"ok\":false,\"error\":\"PHONE_NUMBER_INVALID\"}|{\"ok\":false,\"result\":null,\"error\":\"CODE_LENGTH_REQUIRED\"}", "rad etildi: PHONE_NUMBER_INVALID|rad etildi: CODE_LENGTH_REQUIRED", DisplayName = "Faqat rad javoblari")]
+    public void Konvert(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa197", [.. kirish.Split('|'), ""]));
+}
+
+[TestClass]
+public sealed class Vazifa198Tests
+{
+    [TestMethod]
+    [DataRow("+998 90 123 45 67|90-123-45-67|12345|(91) 000 11 22", "saqlandi: +998 90 123 45 67|bor edi: +998 90 123 45 67|telefon emas: 12345|saqlandi: +998 91 000 11 22|Daftar: +998901234567, +998910001122", DisplayName = "README misoli")]
+    [DataRow("901111111|902222222|903333333|904444444|998 90 222 22 22|abc", "saqlandi: +998 90 111 11 11|saqlandi: +998 90 222 22 22|saqlandi: +998 90 333 33 33|joy yo'q: +998 90 444 44 44|bor edi: +998 90 222 22 22|telefon emas: abc|Daftar: +998901111111, +998902222222, +998903333333", DisplayName = "To'lgan daftar va takror")]
+    [DataRow("99890123456|7 901 234 567 89|9989012345678|keyin aytadi", "telefon emas: 99890123456|telefon emas: 7 901 234 567 89|telefon emas: 9989012345678|telefon emas: keyin aytadi|Daftar: bo'sh", DisplayName = "Uzunligi to'g'ri kelmaydi")]
+    [DataRow("797901234567|tel: 93.555.00.01", "telefon emas: 797901234567|saqlandi: +998 93 555 00 01|Daftar: +998935550001", DisplayName = "12 ta raqam, lekin 998 emas")]
+    [DataRow("\u0669\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667|90 123 45 67", "telefon emas: \u0669\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667|saqlandi: +998 90 123 45 67|Daftar: +998901234567", DisplayName = "Boshqa alifbo raqamlari")]
+    public void Daftar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa198", [.. kirish.Split('|'), ""]));
+}
