@@ -199,6 +199,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa189](vazifalar/Vazifa189) | Dars vaqti yorlig'i | 22.8 |
 | [Vazifa190](vazifalar/Vazifa190) | Buyurtma qoidalari | 22.9 |
 | [Vazifa191](vazifalar/Vazifa191) | Kassa jurnali | 20.10-20.11 |
+| [Vazifa192](vazifalar/Vazifa192) | Bitta ombor, ikki xil narsa | 15.13 |
+| [Vazifa193](vazifalar/Vazifa193) | Rasmlarni moslash | 15.14 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

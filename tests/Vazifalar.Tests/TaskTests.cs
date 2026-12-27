@@ -4387,3 +4387,62 @@ public sealed class Vazifa188Tests
     [TestMethod]
     public void BittaGuruh() => TaskRunner.Lines(["Hammasi joyida"], TaskRunner.Run("Vazifa188", "A | 7 | Du | 09:00 | 60"));
 }
+
+[TestClass]
+public sealed class Vazifa192Tests
+{
+    [TestMethod]
+    public void ReadmeMisoli()
+        => TaskRunner.Lines(
+            ["Topilmadi", "Kitoblar: 2", "978-1 Alpomish 50000", "978-2 Shum bola 30000", "O'quvchilar: 1", "901234567 Ali"],
+            TaskRunner.Run("Vazifa192", "kitob | 978-1 | Alpomish | 45000", "kitob | 978-2 | Shum bola | 30000", "oquvchi | 901234567 | Ali", "kitob | 978-1 | Alpomish | 50000", "ochir | oquvchi | 911111111"));
+
+    [TestMethod]
+    public void Ochirish()
+        => TaskRunner.Lines(
+            ["O'chirildi", "Topilmadi", "O'chirildi", "Kitoblar: 1", "2 B 5", "O'quvchilar: 0"],
+            TaskRunner.Run("Vazifa192", "kitob | 1 | A | 5", "kitob | 2 | B | 5", "oquvchi | 1 | Ali", "ochir | kitob | 1", "ochir | kitob | 1", "ochir | oquvchi | 1", "", "kitob | 3 | D | 5"));
+
+    [TestMethod]
+    public void Bosh() => TaskRunner.Lines(["Kitoblar: 0", "O'quvchilar: 0"], TaskRunner.Run("Vazifa192"));
+
+    [TestMethod]
+    public void Metodlar()
+    {
+        TaskRunner.Run("Vazifa192");
+        var tur = TaskRunner.Type("Vazifa192", "RoyxatKengaytmasi", "static class");
+        var saqla = Metod(tur, "Saqla", typeof((string, string)), typeof(string));
+        var ochir = Metod(tur, "Ochir", typeof((string, string)), typeof(string));
+        Func<(string?, string), string?> kalit = x => x.Item1;
+        List<(string?, string)> royxat = [("1", "a"), (null, "b"), ("3", "d")];
+
+        saqla.Invoke(null, [royxat, ((string?)null, "yangi"), kalit]);
+        CollectionAssert.AreEqual(new (string?, string)[] { ("1", "a"), (null, "yangi"), ("3", "d") }, royxat, "Kaliti bir xil narsa o'z joyida yangilansin (kalit `null` bo'lsa ham).");
+        saqla.Invoke(null, [royxat, ((string?)"4", "e"), kalit]);
+        Assert.HasCount(4, royxat, "Yangi kalit oxiriga qo'shilsin.");
+        Assert.AreEqual(true, ochir.Invoke(null, [royxat, null, kalit]), "`null` kalitli narsa bor edi.");
+        Assert.AreEqual(false, ochir.Invoke(null, [royxat, "99", kalit]), "Bunday kalit yo'q: `false`.");
+        CollectionAssert.AreEqual(new (string?, string)[] { ("1", "a"), ("3", "d"), ("4", "e") }, royxat, "`Ochir` ro'yxatning o'zidan o'chirsin, nusxasidan emas.");
+    }
+
+    private static System.Reflection.MethodInfo Metod(Type tur, string nom, params Type[] turlar)
+    {
+        var metod = tur.GetMethod(nom);
+        Assert.IsTrue(metod is { IsGenericMethodDefinition: true } && metod.GetGenericArguments().Length == 2 && metod.GetParameters().Length == 3, $"`{nom}<T, TKey>` uchta parametr bilan bo'lsin.");
+        return metod!.MakeGenericMethod(turlar);
+    }
+}
+
+[TestClass]
+public sealed class Vazifa193Tests
+{
+    [TestMethod]
+    [DataRow("1:dengiz.jpg, 2:tog.jpg, 4:mushuk.jpg", "2:tog-eski.jpg, 3:xira.jpg", "Yuklanadi: dengiz.jpg, mushuk.jpg|O'chiriladi: xira.jpg|Nomi o'zgaradi: tog-eski.jpg -> tog.jpg", DisplayName = "README misoli")]
+    [DataRow("", "7:a.jpg, 5:b.jpg", "Yuklanadi: yo'q|O'chiriladi: a.jpg, b.jpg|Nomi o'zgaradi: yo'q", DisplayName = "Telefon bo'sh")]
+    [DataRow("7:a.jpg, 5:b.jpg", "", "Yuklanadi: a.jpg, b.jpg|O'chiriladi: yo'q|Nomi o'zgaradi: yo'q", DisplayName = "Bulut bo'sh")]
+    [DataRow("1:a.jpg, 2:b.jpg", "2:b.jpg, 1:a.jpg", "Yuklanadi: yo'q|O'chiriladi: yo'q|Nomi o'zgaradi: yo'q", DisplayName = "Hammasi joyida")]
+    [DataRow("3:x.jpg, 3:y.jpg, 1:n.jpg, 9:z.jpg, 9:z2.jpg", "1:e.jpg, 1:n.jpg, 3:q.jpg, 8:k.jpg, 8:k2.jpg", "Yuklanadi: z.jpg|O'chiriladi: k.jpg|Nomi o'zgaradi: q.jpg -> x.jpg, e.jpg -> n.jpg", DisplayName = "Takror raqamlar")]
+    [DataRow("1:a.jpg, 2:a.jpg", "3:a.jpg", "Yuklanadi: a.jpg, a.jpg|O'chiriladi: a.jpg|Nomi o'zgaradi: yo'q", DisplayName = "Nomi bir xil, raqami boshqa")]
+    public void Rasmlar(string telefon, string bulut, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa193", telefon, bulut));
+}
