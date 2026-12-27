@@ -1,6 +1,9 @@
+using System.Buffers.Text;
 using System.Globalization;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Vazifalar.Tests;
@@ -4239,4 +4242,70 @@ public sealed class Vazifa173Tests
             if(buyruq is not null) metod.SetCustomAttribute(new CustomAttributeBuilder(konstruktor, [buyruq, izoh]));
         }
     }
+}
+
+[TestClass]
+public sealed class Vazifa181Tests
+{
+    private const string Kalit = "sinov-kaliti-juda-uzun-bolsin-32-belgi";
+    private const string Sarlavha = """{"alg":"HS256","typ":"JWT"}""";
+
+    [TestMethod]
+    public void ReadmeMisoli()
+    {
+        var yaroqli = Token("""{"sub":"ali","role":"oquvchi","exp":1800000000}""");
+        var eski = Token("""{"sub":"vali","role":"admin","exp":1700000000}""");
+        TaskRunner.Lines(["ali, oquvchi", "muddati o'tgan", "imzo noto'g'ri", "token emas"], TaskRunner.Run("Vazifa181", Kalit, "1750000000", yaroqli, eski, yaroqli[..^5] + "AAAAA", "salom"));
+    }
+
+    [TestMethod]
+    public void Muddat()
+    {
+        var token = Token("""{"exp":1000,"role":"admin","sub":"o'ktam"}""");
+        Assert.AreEqual("o'ktam, admin", Tekshir(token, 999));
+        Assert.AreEqual("muddati o'tgan", Tekshir(token, 1000), "`exp` hozirgi vaqtga teng: endi yaramaydi.");
+    }
+
+    [TestMethod]
+    public void SoxtaTokenlar()
+    {
+        const string malumot = """{"sub":"ali","role":"admin","exp":2000}""";
+        var asl = Token("""{"sub":"ali","role":"oquvchi","exp":2000}""").Split('.');
+        Assert.AreEqual("imzo noto'g'ri", Tekshir($"{asl[0]}.{Yoz(malumot)}.{asl[2]}", 1000), "Roli almashtirilgan token.");
+        Assert.AreEqual("imzo noto'g'ri", Tekshir(Token(malumot, kalit: "boshqa-kalit-ham-juda-uzun-bolsin-32"), 1000), "Boshqa kalit bilan yasalgan token.");
+        var imzosiz = Yoz("""{"alg":"none","typ":"JWT"}""") + "." + Yoz(malumot) + ".";
+        Assert.AreEqual("imzo noto'g'ri", Tekshir(imzosiz, 1000), "`alg: none` li imzosiz token.");
+        Assert.AreEqual("imzo noto'g'ri", Tekshir(Token("""{"sub":"ali","role":"admin","exp":1}""", kalit: "boshqa-kalit-ham-juda-uzun-bolsin-32"), 1000), "Avval imzo, keyin muddat.");
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(".")]
+    [DataRow("..")]
+    [DataRow("a.b")]
+    [DataRow("a.b.c")]
+    [DataRow("a.b.c.d")]
+    [DataRow("salom dunyo")]
+    [DataRow("!!!.???.***")]
+    public void TokenEmas(string matn) => Assert.AreEqual("token emas", Tekshir(matn, 1000));
+
+    [TestMethod]
+    public void OrtiqchaBolak() => Assert.AreEqual("token emas", Tekshir(Token("""{"sub":"ali","role":"admin","exp":2000}""") + ".x", 1000), "To'rt bo'lakli matn token emas.");
+
+    private static string Tekshir(string token, long hozir)
+    {
+        TaskRunner.Run("Vazifa181", Kalit, "1");
+        var tur = TaskRunner.Type("Vazifa181", "TokenTekshiruvchi", "class");
+        var metod = tur.GetMethod("Tekshir", [typeof(string), typeof(long)]);
+        Assert.IsNotNull(metod, "`public string Tekshir(string token, long hozir)` topilmadi.");
+        return (string)metod.Invoke(Activator.CreateInstance(tur, Kalit), [token, hozir])!;
+    }
+
+    private static string Token(string malumot, string kalit = Kalit)
+    {
+        var matn = Yoz(Sarlavha) + "." + Yoz(malumot);
+        return matn + "." + Base64Url.EncodeToString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(kalit), Encoding.UTF8.GetBytes(matn)));
+    }
+
+    private static string Yoz(string matn) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(matn));
 }

@@ -188,6 +188,8 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa178](vazifalar/Vazifa178) | Yo'ldagi uch post | 19.13 |
 | [Vazifa179](vazifalar/Vazifa179) | Yaratildi, mana manzili | 19.16 |
 | [Vazifa180](vazifalar/Vazifa180) | Kitob qidiruvi | 19.17 |
+| [Vazifa181](vazifalar/Vazifa181) | Token tekshiruvchi | 20.3 |
+| [Vazifa182](vazifalar/Vazifa182) | Kutubxona: kim nima qila oladi | 20.4 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

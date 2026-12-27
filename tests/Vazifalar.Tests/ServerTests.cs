@@ -845,3 +845,84 @@ public sealed class Vazifa180Tests : ServerTest
         Kod(HttpStatusCode.BadRequest, await server.Get("/api/kitoblar" + yol), "GET /api/kitoblar" + yol);
     }
 }
+
+[TestClass]
+public sealed class Vazifa182Tests : ServerTest
+{
+    private static readonly byte[] Kalit = System.Text.Encoding.UTF8.GetBytes("test-kaliti-kamida-32-belgi-bolsin!!");
+
+    [TestMethod]
+    public async Task Tokensiz()
+    {
+        var server = await Yangi();
+        Json("[]", await server.Get("/api/kitoblar"), "Ro'yxat hammaga ochiq");
+        foreach(var (usul, yol) in new[] { ("POST", ""), ("POST", "/1/olish"), ("POST", "/1/qaytarish"), ("GET", "/meniki") })
+        {
+            Kod(HttpStatusCode.Unauthorized, await Sora(server, usul, yol, null), $"Tokensiz {usul} /api/kitoblar{yol}");
+            Kod(HttpStatusCode.Unauthorized, await Sora(server, usul, yol, Token("ali", "kutubxonachi")[..^4] + "AAAA"), $"Buzilgan token bilan {usul} /api/kitoblar{yol}");
+        }
+    }
+
+    [TestMethod]
+    public async Task KitobQoshish()
+    {
+        var server = await Yangi();
+        Kod(HttpStatusCode.Forbidden, await Sora(server, "POST", "", Token("ali")), "Oddiy odam kitob qo'shmasin");
+        Json("[]", await server.Get("/api/kitoblar"), "Kitob qo'shilmasin");
+        var javob = await Sora(server, "POST", "", Token("zuhra", "kutubxonachi"));
+        Kod(HttpStatusCode.Created, javob, "Kutubxonachi kitob qo'shadi");
+        Json("""{ "id": 1, "nom": "Shum bola", "band": false }""", javob, "Yangi kitob");
+    }
+
+    [TestMethod]
+    public async Task OlishVaQaytarish()
+    {
+        var server = await Yangi();
+        // Two people with the same name: only `sub` tells them apart.
+        string ali = Token("1", ism: "Ali"), boshqaAli = Token("2", ism: "Ali"), zuhra = Token("3", "kutubxonachi");
+        await Sora(server, "POST", "", zuhra);
+        await Sora(server, "POST", "", zuhra);
+
+        Kod(HttpStatusCode.NotFound, await Sora(server, "POST", "/3/olish", ali), "Yo'q kitobni olish");
+        Kod(HttpStatusCode.NotFound, await Sora(server, "POST", "/3/qaytarish", ali), "Yo'q kitobni qaytarish");
+        Kod(HttpStatusCode.Conflict, await Sora(server, "POST", "/1/qaytarish", zuhra), "Band bo'lmagan kitobni qaytarish");
+        Kod(HttpStatusCode.NoContent, await Sora(server, "POST", "/1/olish", ali), "Olish");
+        Kod(HttpStatusCode.Conflict, await Sora(server, "POST", "/1/olish", boshqaAli), "Band kitobni olish");
+        Json("""[{ "id": 1, "nom": "Shum bola", "band": true }, { "id": 2, "nom": "Shum bola", "band": false }]""", await server.Get("/api/kitoblar"), "Kim olgani ko'rinmasin");
+
+        Json("""[{ "id": 1, "nom": "Shum bola", "band": true }]""", await Sora(server, "GET", "/meniki", ali), "Alining kitoblari");
+        Json("[]", await Sora(server, "GET", "/meniki", boshqaAli), "Ismi bir xil, lekin boshqa odam");
+        Kod(HttpStatusCode.Forbidden, await Sora(server, "POST", "/1/qaytarish", boshqaAli), "Birovning kitobini qaytarish");
+        Kod(HttpStatusCode.NoContent, await Sora(server, "POST", "/1/qaytarish", ali), "O'zinikini qaytarish");
+        Json("[]", await Sora(server, "GET", "/meniki", ali), "Qaytarilgandan keyin");
+
+        Kod(HttpStatusCode.NoContent, await Sora(server, "POST", "/2/olish", boshqaAli), "Ikkinchi kitob");
+        Kod(HttpStatusCode.NoContent, await Sora(server, "POST", "/2/qaytarish", zuhra), "Kutubxonachi istalgan kitobni qaytaradi");
+        Kod(HttpStatusCode.NoContent, await Sora(server, "POST", "/2/olish", ali), "Bo'shagan kitobni boshqa odam oladi");
+    }
+
+    // The same settings that `dotnet user-jwts` writes, but with the test's own key.
+    private Task<ServerRunner> Yangi() => Yoq("Vazifa182",
+        ("Authentication__Schemes__Bearer__ValidIssuer", "test"),
+        ("Authentication__Schemes__Bearer__ValidAudiences__0", "kutubxona"),
+        ("Authentication__Schemes__Bearer__SigningKeys__0__Issuer", "test"),
+        ("Authentication__Schemes__Bearer__SigningKeys__0__Value", Convert.ToBase64String(Kalit)));
+
+    private static Task<Javob> Sora(ServerRunner server, string usul, string yol, string? token)
+    {
+        HttpRequestMessage sorov = new(new HttpMethod(usul), "/api/kitoblar" + yol);
+        if(token is not null) sorov.Headers.Authorization = new("Bearer", token);
+        if(yol == "") sorov.Content = new StringContent("""{ "nom": "Shum bola" }""", System.Text.Encoding.UTF8, "application/json");
+        return server.Send(sorov);
+    }
+
+    private static string Token(string sub, string? rol = null, string? ism = null)
+    {
+        var hozir = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        Dictionary<string, object> malumot = new() { ["sub"] = sub, ["unique_name"] = ism ?? sub, ["iss"] = "test", ["aud"] = "kutubxona", ["nbf"] = hozir - 60, ["exp"] = hozir + 600 };
+        if(rol is not null) malumot["role"] = rol;
+        var matn = Yoz("""{"alg":"HS256","typ":"JWT"}""") + "." + Yoz(JsonSerializer.Serialize(malumot));
+        return matn + "." + System.Buffers.Text.Base64Url.EncodeToString(System.Security.Cryptography.HMACSHA256.HashData(Kalit, System.Text.Encoding.UTF8.GetBytes(matn)));
+        static string Yoz(string m) => System.Buffers.Text.Base64Url.EncodeToString(System.Text.Encoding.UTF8.GetBytes(m));
+    }
+}
