@@ -180,6 +180,14 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa170](vazifalar/Vazifa170) | Qatlamli sozlama | 18.19 |
 | [Vazifa171](vazifalar/Vazifa171) | Qisqa havolalar serveri | 18.21 |
 | [Vazifa172](vazifalar/Vazifa172) | So'rov yo'lidagi postlar | 18.24 |
+| [Vazifa173](vazifalar/Vazifa173) | O'zi yig'iladigan menyu | 19.2 |
+| [Vazifa174](vazifalar/Vazifa174) | Birinchi controller | 19.6 |
+| [Vazifa175](vazifalar/Vazifa175) | Javobi yashirin savollar | 19.8 |
+| [Vazifa176](vazifalar/Vazifa176) | Ishlar holati | 19.11 |
+| [Vazifa177](vazifalar/Vazifa177) | Ikki xil buyurtma | 19.12 |
+| [Vazifa178](vazifalar/Vazifa178) | Yo'ldagi uch post | 19.13 |
+| [Vazifa179](vazifalar/Vazifa179) | Yaratildi, mana manzili | 19.16 |
+| [Vazifa180](vazifalar/Vazifa180) | Kitob qidiruvi | 19.17 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

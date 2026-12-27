@@ -1,0 +1,16 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/savollar
+Content-Type: application/json
+
+{ "matn": "O'zbekiston poytaxti?", "javob": "Toshkent" }
+
+###
+GET {{server}}/api/savollar
+
+###
+POST {{server}}/api/savollar/1/tekshir
+Content-Type: application/json
+
+{ "javob": " toshkent " }

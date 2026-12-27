@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Text.RegularExpressions;
 
 namespace Vazifalar.Tests;
@@ -4187,5 +4189,54 @@ public sealed class Vazifa172Tests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             => Task.FromResult(new HttpResponseMessage((System.Net.HttpStatusCode)javob(request)));
+    }
+}
+
+[TestClass]
+public sealed class Vazifa173Tests
+{
+    [TestMethod]
+    [DataRow("/yordam|/salom Ali|/teskari olma|/uzunlik salom dunyo|/raqs", "/salom: ism bilan salomlashadi|/teskari: so'zni teskari yozadi|/uzunlik: belgilar sonini aytadi|Salom, Ali!|amlo|11|Bunday buyruq yo'q", DisplayName = "README misoli")]
+    [DataRow("/salom Vali Aliyev|/teskari a b", "Salom, Vali Aliyev!|b a", DisplayName = "Gapda bo'sh joy")]
+    [DataRow("salom|/yordamchi|/Salom Ali", "Bunday buyruq yo'q|Bunday buyruq yo'q|Bunday buyruq yo'q", DisplayName = "Notanish buyruqlar")]
+    public void Buyruqlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa173", kirish.Split('|')));
+
+    [TestMethod]
+    public void YangiBuyruqOzidanPaydoBoladi()
+    {
+        TaskRunner.Run("Vazifa173", "/yordam");
+        var yorliq = TaskRunner.Type("Vazifa173", "BuyruqAttribute", "class");
+        var menyu = TaskRunner.Type("Vazifa173", "Menyu", "class");
+        var konstruktor = yorliq.GetConstructor([typeof(string), typeof(string)]);
+        Assert.IsNotNull(konstruktor, "`BuyruqAttribute(string nom, string izoh)` topilmadi.");
+        var joyi = (AttributeUsageAttribute?)Attribute.GetCustomAttribute(yorliq, typeof(AttributeUsageAttribute));
+        Assert.AreEqual(AttributeTargets.Method, joyi?.ValidOn, "`[Buyruq]` faqat metodga qo'yilsin: `AttributeUsage`.");
+
+        // A class the student has never seen: two commands and one ordinary method.
+        var modul = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("Sinov173"), AssemblyBuilderAccess.Run).DefineDynamicModule("m");
+        var tur = modul.DefineType("Boshqa", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        Metod(tur, "Bir", "/z-oxirgi", "z izohi");
+        Metod(tur, "Ikki", "/a-birinchi", "a izohi");
+        Metod(tur, "Oddiy", null, null);
+        var obyekt = Activator.CreateInstance(menyu, tur.CreateType());
+        var bajar = menyu.GetMethod("Bajar", [typeof(string)]);
+        Assert.IsNotNull(bajar, "`public string Bajar(string qator)` topilmadi.");
+
+        TaskRunner.Lines(["/a-birinchi: a izohi", "/z-oxirgi: z izohi"], ((string)bajar.Invoke(obyekt, ["/yordam"])!).ReplaceLineEndings("\n").Trim().Split('\n'));
+        Assert.AreEqual("Bir:salom dunyo", bajar.Invoke(obyekt, ["/z-oxirgi salom dunyo"]));
+        Assert.AreEqual("Ikki:", bajar.Invoke(obyekt, ["/a-birinchi"]), "Gap bo'lmasa, bo'sh matn beriladi.");
+        Assert.AreEqual("Bunday buyruq yo'q", bajar.Invoke(obyekt, ["/salom Ali"]), "`Menyu` faqat berilgan classdagi buyruqlarni bilsin.");
+
+        void Metod(TypeBuilder joy, string nomi, string? buyruq, string? izoh)
+        {
+            var metod = joy.DefineMethod(nomi, MethodAttributes.Public | MethodAttributes.Static, typeof(string), [typeof(string)]);
+            var il = metod.GetILGenerator();
+            il.Emit(OpCodes.Ldstr, nomi + ":");
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Call, typeof(string).GetMethod("Concat", [typeof(string), typeof(string)])!);
+            il.Emit(OpCodes.Ret);
+            if(buyruq is not null) metod.SetCustomAttribute(new CustomAttributeBuilder(konstruktor, [buyruq, izoh]));
+        }
     }
 }

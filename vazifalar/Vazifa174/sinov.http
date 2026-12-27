@@ -1,0 +1,13 @@
+@server = http://localhost:5100
+
+###
+GET {{server}}/api/tovarlar
+
+###
+GET {{server}}/api/tovarlar/nom/ruchka
+
+###
+GET {{server}}/api/tovarlar/arzon/5000
+
+###
+DELETE {{server}}/api/tovarlar/2

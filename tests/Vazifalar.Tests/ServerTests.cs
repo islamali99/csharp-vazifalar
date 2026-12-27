@@ -497,3 +497,351 @@ public sealed class Vazifa171Tests : ServerTest
         return $"{javob.Json.GetProperty("jami").GetInt32()}: {string.Join(", ", qatorlar)}";
     }
 }
+
+[TestClass]
+public sealed class Vazifa174Tests : ServerTest
+{
+    private const string Daftar = """{ "id": 1, "nom": "Daftar", "narx": 5000 }""";
+    private const string Ruchka = """{ "id": 2, "nom": "Ruchka", "narx": 3000 }""";
+    private const string Atlas = """{ "id": 3, "nom": "Atlas", "narx": 12000 }""";
+
+    [TestMethod]
+    public async Task Topish()
+    {
+        var server = await Yoq("Vazifa174");
+        foreach(var (yol, json) in new[]
+        {
+            ("", $"[{Daftar},{Ruchka},{Atlas}]"), ("/2", Ruchka), ("/3", Atlas),
+            ("/nom/ruchka", Ruchka), ("/nom/ATLAS", Atlas), ("/nom/Daftar", Daftar),
+            ("/arzon/5000", $"[{Daftar},{Ruchka}]"), ("/arzon/2999", "[]"), ("/arzon/12000", $"[{Daftar},{Ruchka},{Atlas}]"),
+        })
+        {
+            var javob = await server.Get("/api/tovarlar" + yol);
+            Kod(HttpStatusCode.OK, javob, "GET /api/tovarlar" + yol);
+            Json(json, javob, "GET /api/tovarlar" + yol);
+        }
+    }
+
+    [TestMethod]
+    [DataRow("/4")]
+    [DataRow("/0")]
+    [DataRow("/salom")]
+    [DataRow("/nom/qalam")]
+    [DataRow("/arzon/qimmat")]
+    public async Task Yoqlari(string yol)
+    {
+        var server = await Yoq("Vazifa174");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/tovarlar" + yol), "GET /api/tovarlar" + yol);
+    }
+
+    [TestMethod]
+    public async Task Ochirish()
+    {
+        var server = await Yoq("Vazifa174");
+        Kod(HttpStatusCode.NoContent, await Ochir("2"), "Birinchi DELETE /api/tovarlar/2");
+        Kod(HttpStatusCode.NotFound, await Ochir("2"), "Ikkinchi DELETE /api/tovarlar/2");
+        Kod(HttpStatusCode.NotFound, await Ochir("salom"), "DELETE /api/tovarlar/salom");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/tovarlar/2"), "O'chirilgandan keyin GET /api/tovarlar/2");
+        Json($"[{Daftar},{Atlas}]", await server.Get("/api/tovarlar"), "O'chirilgandan keyin GET /api/tovarlar");
+        Task<Javob> Ochir(string id) => server.Send(new HttpRequestMessage(HttpMethod.Delete, "/api/tovarlar/" + id));
+    }
+
+    [TestMethod]
+    public async Task ControllerBor()
+    {
+        await Yoq("Vazifa174");
+        var turlar = System.Reflection.Assembly.Load("Vazifa174").GetTypes();
+        Assert.IsTrue(turlar.Any(t => OtaNomlari(t).Contains("ControllerBase")), "`ControllerBase` dan meros olgan class topilmadi.");
+    }
+
+    private static IEnumerable<string> OtaNomlari(Type? tur)
+    {
+        for(tur = tur?.BaseType; tur is not null; tur = tur.BaseType)
+        {
+            yield return tur.Name;
+        }
+    }
+}
+
+[TestClass]
+public sealed class Vazifa175Tests : ServerTest
+{
+    [TestMethod]
+    public async Task Viktorina()
+    {
+        var server = await Yoq("Vazifa175");
+        Json("[]", await server.Get("/api/savollar"), "Boshida bo'sh ro'yxat");
+        Json("""{ "id": 1, "matn": "2 + 2 nechchi?" }""", await server.Post("/api/savollar", """{ "matn": "2 + 2 nechchi?", "javob": "4" }"""), "Birinchi savol");
+        Json("""{ "id": 2, "matn": "O'zbekiston poytaxti?" }""", await server.Post("/api/savollar", """{ "id": 77, "matn": "O'zbekiston poytaxti?", "javob": "Toshkent" }"""), "Tanadagi `id` ga qaralmasin");
+        Json("""[{ "id": 1, "matn": "2 + 2 nechchi?" }, { "id": 2, "matn": "O'zbekiston poytaxti?" }]""", await server.Get("/api/savollar"), "Ro'yxat");
+        foreach(var (id, javob, togri) in new[] { (1, "4", true), (1, "5", false), (2, " toshkent ", true), (2, "TOSHKENT", true), (2, "Samarqand", false), (2, "4", false) })
+        {
+            var natija = await server.Post($"/api/savollar/{id}/tekshir", JsonSerializer.Serialize(new { javob }));
+            Json(togri ? """{ "togri": true }""" : """{ "togri": false }""", natija, $"{id}-savolga `{javob}`");
+        }
+
+        Kod(HttpStatusCode.NotFound, await server.Post("/api/savollar/3/tekshir", """{ "javob": "4" }"""), "Yo'q savol");
+    }
+
+    [TestMethod]
+    [DataRow("""{ "matn": "2+2?", "javob": "4" }""", "matn")]
+    [DataRow("""{ "matn": "2 + 2 nechchi?" }""", "javob")]
+    [DataRow("""{ "matn": "2 + 2 nechchi?", "javob": "" }""", "javob")]
+    [DataRow("""{ "javob": "4" }""", "matn")]
+    public async Task Xatolar(string tana, string maydon)
+    {
+        var server = await Yoq("Vazifa175");
+        var javob = await server.Post("/api/savollar", tana);
+        Kod(HttpStatusCode.BadRequest, javob, tana);
+        Assert.IsTrue(javob.Json.TryGetProperty("errors", out var xatolar), $"`errors` yo'q: {javob.Tana}");
+        Assert.IsTrue(
+            xatolar.EnumerateObject().Any(x => x.Name.TrimStart('$', '.').Equals(maydon, StringComparison.OrdinalIgnoreCase) || x.Value.ToString().Contains(maydon, StringComparison.OrdinalIgnoreCase)),
+            $"`errors` ichida `{maydon}` yo'q: {xatolar}");
+        Json("[]", await server.Get("/api/savollar"), "Xato savol saqlanmasin");
+    }
+
+    [TestMethod]
+    public async Task UzunMatn()
+    {
+        var server = await Yoq("Vazifa175");
+        Kod(HttpStatusCode.OK, await server.Post("/api/savollar", Tana(200, 50)), "200 va 50 belgi");
+        Kod(HttpStatusCode.BadRequest, await server.Post("/api/savollar", Tana(201, 50)), "201 belgili matn");
+        Kod(HttpStatusCode.BadRequest, await server.Post("/api/savollar", Tana(200, 51)), "51 belgili javob");
+        static string Tana(int matn, int javob) => JsonSerializer.Serialize(new { matn = new string('a', matn), javob = new string('b', javob) });
+    }
+}
+
+[TestClass]
+public sealed class Vazifa176Tests : ServerTest
+{
+    [TestMethod]
+    public async Task Ishlar()
+    {
+        var server = await Yoq("Vazifa176");
+        Json("""{ "id": 1, "nom": "Non olish", "holat": "Yangi" }""", await server.Post("/api/ishlar", """{ "nom": "Non olish" }"""), "Holatsiz ish");
+        Json("""{ "id": 2, "nom": "Dars", "holat": "Jarayonda" }""", await server.Post("/api/ishlar", """{ "nom": "Dars", "holat": "Jarayonda" }"""), "Holatli ish");
+        Json("""{ "id": 1, "nom": "Non", "holat": "Tayyor" }""", await Ozgartir(server, 1, """{ "nom": "Non", "holat": "Tayyor" }"""), "PUT");
+        Json("""[{ "id": 1, "nom": "Non", "holat": "Tayyor" }, { "id": 2, "nom": "Dars", "holat": "Jarayonda" }]""", await server.Get("/api/ishlar"), "Ro'yxat");
+        Json("""[{ "id": 1, "nom": "Non", "holat": "Tayyor" }]""", await server.Get("/api/ishlar?holat=Tayyor"), "?holat=Tayyor");
+        Json("[]", await server.Get("/api/ishlar?holat=Yangi"), "?holat=Yangi");
+        Kod(HttpStatusCode.NotFound, await Ozgartir(server, 3, """{ "nom": "Non", "holat": "Tayyor" }"""), "Yo'q ish");
+    }
+
+    [TestMethod]
+    [DataRow("\"Uxlayapti\"")]
+    [DataRow("1")]
+    [DataRow("9")]
+    [DataRow("\"\"")]
+    public async Task YomonHolat(string holat)
+    {
+        var server = await Yoq("Vazifa176");
+        await server.Post("/api/ishlar", """{ "nom": "Dars" }""");
+        var tana = $$"""{ "nom": "Dars", "holat": {{holat}} }""";
+        Kod(HttpStatusCode.BadRequest, await server.Post("/api/ishlar", tana), "POST " + tana);
+        Kod(HttpStatusCode.BadRequest, await Ozgartir(server, 1, tana), "PUT " + tana);
+        Json("""[{ "id": 1, "nom": "Dars", "holat": "Yangi" }]""", await server.Get("/api/ishlar"), "Xato so'rov hech narsani o'zgartirmasin");
+    }
+
+    [TestMethod]
+    public async Task HolatEnum()
+    {
+        var server = await Yoq("Vazifa176");
+        Kod(HttpStatusCode.BadRequest, await server.Get("/api/ishlar?holat=Uxlayapti"), "?holat=Uxlayapti");
+        var holat = System.Reflection.Assembly.Load("Vazifa176").GetTypes().FirstOrDefault(t => t.IsEnum && t.Name == "Holat");
+        Assert.IsNotNull(holat, "`public enum Holat` topilmadi.");
+        CollectionAssert.AreEqual(new[] { "Yangi", "Jarayonda", "Tayyor" }, Enum.GetNames(holat));
+    }
+
+    private static Task<Javob> Ozgartir(ServerRunner server, int id, string tana)
+        => server.Send(new HttpRequestMessage(HttpMethod.Put, $"/api/ishlar/{id}") { Content = new StringContent(tana, System.Text.Encoding.UTF8, "application/json") });
+}
+
+[TestClass]
+public sealed class Vazifa177Tests : ServerTest
+{
+    private const string Ali = """{ "tur": "olib-ketish", "id": 1, "mijoz": "Ali", "summa": 40000, "daqiqa": 20, "jami": 40000 }""";
+    private const string Vali = """{ "tur": "yetkazish", "id": 2, "mijoz": "Vali", "summa": 40000, "manzil": "Navoiy ko'chasi 5", "jami": 55000 }""";
+
+    [TestMethod]
+    public async Task IkkiTur()
+    {
+        var server = await Yoq("Vazifa177");
+        Json(Ali, await server.Post("/api/buyurtmalar", """{ "tur": "olib-ketish", "mijoz": "Ali", "summa": 40000, "daqiqa": 20 }"""), "Olib ketish");
+        Json(Vali, await server.Post("/api/buyurtmalar", """{ "mijoz": "Vali", "summa": 40000, "manzil": "Navoiy ko'chasi 5", "tur": "yetkazish" }"""), "Yetkazish, `tur` oxirida");
+        Json($"[{Ali},{Vali}]", await server.Get("/api/buyurtmalar"), "Ro'yxat");
+        Json(Ali, await server.Get("/api/buyurtmalar/1"), "Bittasi");
+        Json(Vali, await server.Get("/api/buyurtmalar/2"), "Bittasi");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/buyurtmalar/3"), "Yo'q buyurtma");
+    }
+
+    [TestMethod]
+    [DataRow("""{ "tur": "dron", "mijoz": "Ali", "summa": 40000 }""")]
+    [DataRow("""{ "tur": "olib-ketish", "mijoz": "A", "summa": 40000, "daqiqa": 20 }""")]
+    [DataRow("""{ "tur": "olib-ketish", "mijoz": "Ali", "summa": 999, "daqiqa": 20 }""")]
+    [DataRow("""{ "tur": "olib-ketish", "mijoz": "Ali", "summa": 40000, "daqiqa": 121 }""")]
+    [DataRow("""{ "tur": "olib-ketish", "mijoz": "Ali", "summa": 40000 }""")]
+    [DataRow("""{ "tur": "yetkazish", "mijoz": "Ali", "summa": 40000 }""")]
+    [DataRow("""{ "tur": "yetkazish", "mijoz": "Ali", "summa": 40000, "manzil": "uy" }""")]
+    public async Task Xatolar(string tana)
+    {
+        var server = await Yoq("Vazifa177");
+        Kod(HttpStatusCode.BadRequest, await server.Post("/api/buyurtmalar", tana), tana);
+        Json("[]", await server.Get("/api/buyurtmalar"), "Xato buyurtma saqlanmasin");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa178Tests : ServerTest
+{
+    [TestMethod]
+    public async Task Postlar()
+    {
+        var server = await Yoq("Vazifa178");
+        // The runner itself asked something while it waited for the start.
+        var (boshi, boshiXato) = await Hisob(server);
+
+        Matn("Kalkulyator", await server.Get("/"), "GET / kalitsiz");
+        Matn("3", await Sora(server, "/bolish/7/2"), "7/2");
+        var nol = await Sora(server, "/bolish/7/0");
+        Kod(HttpStatusCode.BadRequest, nol, "7/0");
+        Assert.AreEqual("Nolga bo'lib bo'lmaydi", nol.Matn);
+        var sir = await Sora(server, "/sir");
+        Kod(HttpStatusCode.InternalServerError, sir, "GET /sir");
+        Assert.AreEqual("Serverda xato", sir.Matn, "Xatoning o'z matni chiqmasin.");
+        foreach(var (yol, kalit) in new[] { ("/bolish/7/2", null), ("/bolish/7/2", "Sinov"), ("/hisob", null), ("/yoq", null) })
+        {
+            Kod(HttpStatusCode.Unauthorized, await Sora(server, yol, kalit), $"GET {yol}, kalit: {kalit ?? "yo'q"}");
+        }
+
+        // 1 for the first /hisob, then 4 requests and 4 refused ones.
+        Assert.AreEqual((boshi + 9, boshiXato + 6), await Hisob(server), "`jami` va `xato`");
+    }
+
+    [TestMethod]
+    public async Task BirVaqtda()
+    {
+        var server = await Yoq("Vazifa178");
+        var (boshi, boshiXato) = await Hisob(server);
+        await Task.WhenAll(Enumerable.Range(0, 600).Select(i => Sora(server, i % 3 == 0 ? "/bolish/1/0" : "/bolish/8/2")));
+        Assert.AreEqual((boshi + 601, boshiXato + 200), await Hisob(server), "600 ta so'rov, 200 tasi nolga bo'lish.");
+    }
+
+    [TestMethod]
+    public async Task TrySiz()
+    {
+        await Yoq("Vazifa178");
+        var papka = Path.Combine(TaskRunner.Repo(), "vazifalar", "Vazifa178");
+        var kod = string.Concat(Directory.GetFiles(papka, "*.cs").Select(File.ReadAllText));
+        var soni = System.Text.RegularExpressions.Regex.Matches(kod, @"\btry\b").Count;
+        Assert.IsLessThanOrEqualTo(2, soni, "Xato bitta joyda, middleware da tutilsin.");
+    }
+
+    private static Task<Javob> Sora(ServerRunner server, string yol, string? kalit = "sinov")
+    {
+        HttpRequestMessage sorov = new(HttpMethod.Get, yol);
+        if(kalit is not null) sorov.Headers.Add("X-Kalit", kalit);
+        return server.Send(sorov);
+    }
+
+    private static async Task<(int Jami, int Xato)> Hisob(ServerRunner server)
+    {
+        var javob = await Sora(server, "/hisob");
+        Kod(HttpStatusCode.OK, javob, "GET /hisob");
+        return (javob.Json.GetProperty("jami").GetInt32(), javob.Json.GetProperty("xato").GetInt32());
+    }
+}
+
+[TestClass]
+public sealed class Vazifa179Tests : ServerTest
+{
+    [TestMethod]
+    public async Task Yaratish()
+    {
+        var server = await Yoq("Vazifa179");
+        for(var id = 1; id <= 2; id++)
+        {
+            var json = $$"""{ "id": {{id}}, "matn": "Kitob {{id}}" }""";
+            var javob = await server.Post("/api/eslatmalar", $$"""{ "matn": "Kitob {{id}}" }""");
+            Kod(HttpStatusCode.Created, javob, "POST /api/eslatmalar");
+            Json(json, javob, "Yangi eslatma");
+            Manzil($"/api/eslatmalar/{id}", javob);
+            Json(json, await server.Get(new Uri(new Uri("http://x"), javob.Xabar.Headers.Location!).PathAndQuery), "`Location` dagi manzil");
+        }
+    }
+
+    [TestMethod]
+    public async Task TakrorVaOchirish()
+    {
+        var server = await Yoq("Vazifa179");
+        const string tana = """{ "matn": "Kitob olish" }""";
+        Kod(HttpStatusCode.Created, await server.Post("/api/eslatmalar", tana), "Birinchi POST");
+        Kod(HttpStatusCode.Conflict, await server.Post("/api/eslatmalar", tana), "Takror POST");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/eslatmalar/2"), "Takrori saqlanmasin");
+        Kod(HttpStatusCode.NoContent, await Ochir(1), "DELETE");
+        Kod(HttpStatusCode.NotFound, await Ochir(1), "Ikkinchi DELETE");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/eslatmalar/1"), "O'chirilgan eslatma");
+        Json("""{ "id": 2, "matn": "Kitob olish" }""", await server.Post("/api/eslatmalar", tana), "O'chirilgandan keyin: yangi `id`");
+        Task<Javob> Ochir(int id) => server.Send(new HttpRequestMessage(HttpMethod.Delete, $"/api/eslatmalar/{id}"));
+    }
+
+    [TestMethod]
+    [DataRow("""{ "matn": "ab" }""")]
+    [DataRow("""{ }""")]
+    public async Task Xatolar(string tana)
+    {
+        var server = await Yoq("Vazifa179");
+        Kod(HttpStatusCode.BadRequest, await server.Post("/api/eslatmalar", tana), tana);
+        Kod(HttpStatusCode.BadRequest, await server.Post("/api/eslatmalar", JsonSerializer.Serialize(new { matn = new string('a', 101) })), "101 belgi");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/eslatmalar/1"), "Xato eslatma saqlanmasin");
+        Assert.IsTrue(System.Reflection.Assembly.Load("Vazifa179").GetTypes().Any(t => t.Name == "EslatmaXizmati"), "`EslatmaXizmati` classi topilmadi.");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa180Tests : ServerTest
+{
+    [TestMethod]
+    public async Task Qidiruv()
+    {
+        var server = await Yoq("Vazifa180");
+        (string Nom, string Muallif, int Yil, int Narx)[] kitoblar =
+        [
+            ("Shum bola", "G'afur G'ulom", 1936, 40000), ("O'tkan kunlar", "Abdulla Qodiriy", 1925, 60000), ("Mehrobdan chayon", "Abdulla Qodiriy", 1928, 55000),
+            ("Navoiy", "Oybek", 1944, 60000), ("Qutlug' qon", "Oybek", 1940, 45000), ("Yodgor", "G'afur G'ulom", 1936, 30000),
+        ];
+        foreach(var k in kitoblar)
+        {
+            Kod(HttpStatusCode.Created, await server.Post("/api/kitoblar", JsonSerializer.Serialize(new { nom = k.Nom, muallif = k.Muallif, yil = k.Yil, narx = k.Narx })), "POST /api/kitoblar");
+        }
+
+        Json("""{ "jami": 6, "kitoblar": [{ "id": 1, "nom": "Shum bola", "muallif": "G'afur G'ulom", "yil": 1936, "narx": 40000 }] }""", await server.Get("/api/kitoblar?olcham=1"), "?olcham=1");
+        foreach(var (yol, kutilgan) in new[]
+        {
+            ("", "6: 1 2 3 4 5 6"), ("?muallif=Oybek", "2: 4 5"), ("?muallif=Cholpon", "0: "), ("?yildan=1936", "4: 1 4 5 6"), ("?narxgacha=45000", "3: 1 5 6"),
+            ("?tartib=yil", "6: 2 3 1 6 5 4"), ("?tartib=-yil", "6: 4 5 1 6 3 2"), ("?tartib=narx", "6: 6 1 5 3 2 4"), ("?tartib=-narx", "6: 2 4 3 5 1 6"),
+            ("?olcham=4", "6: 1 2 3 4"), ("?sahifa=2&olcham=4", "6: 5 6"), ("?sahifa=3&olcham=4", "6: "),
+            ("?yildan=1930&narxgacha=50000&tartib=-narx&sahifa=1&olcham=2", "3: 5 1"), ("?yildan=1930&narxgacha=50000&tartib=-narx&sahifa=2&olcham=2", "3: 6"),
+            ("?muallif=Abdulla%20Qodiriy&tartib=-yil&olcham=50", "2: 3 2"),
+        })
+        {
+            var javob = await server.Get("/api/kitoblar" + yol);
+            Kod(HttpStatusCode.OK, javob, "GET /api/kitoblar" + yol);
+            var idlar = javob.Json.GetProperty("kitoblar").EnumerateArray().Select(k => k.GetProperty("id").GetInt32());
+            Assert.AreEqual(kutilgan, $"{javob.Json.GetProperty("jami").GetInt32()}: {string.Join(' ', idlar)}", $"GET /api/kitoblar{yol}: `jami: id lar`");
+        }
+    }
+
+    [TestMethod]
+    [DataRow("?sahifa=0")]
+    [DataRow("?sahifa=-1")]
+    [DataRow("?olcham=0")]
+    [DataRow("?olcham=51")]
+    [DataRow("?tartib=nom")]
+    [DataRow("?tartib=narx-")]
+    [DataRow("?sahifa=bir")]
+    public async Task Xatolar(string yol)
+    {
+        var server = await Yoq("Vazifa180");
+        Kod(HttpStatusCode.BadRequest, await server.Get("/api/kitoblar" + yol), "GET /api/kitoblar" + yol);
+    }
+}
