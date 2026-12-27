@@ -4446,3 +4446,18 @@ public sealed class Vazifa193Tests
     public void Rasmlar(string telefon, string bulut, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa193", telefon, bulut));
 }
+
+[TestClass]
+public sealed class Vazifa194Tests
+{
+    [TestMethod]
+    [DataRow("2", "6", "30", "Kutishlar: 2, 4, 8, 16, 30, 30|Jami: 90", DisplayName = "README misoli")]
+    [DataRow("2", "3", "30", "Kutishlar: 2, 4, 8|Jami: 14", DisplayName = "Chegaraga yetmaydi")]
+    [DataRow("5", "0", "30", "Kutishlar: yo'q|Jami: 0", DisplayName = "Urinish yo'q")]
+    [DataRow("50", "2", "30", "Kutishlar: 30, 30|Jami: 60", DisplayName = "Birinchi kutish chegaradan katta")]
+    [DataRow("3", "4", "12", "Kutishlar: 3, 6, 12, 12|Jami: 33", DisplayName = "Chegaraga aynan teng")]
+    [DataRow("1", "100", "60", "Kutishlar: 1, 2, 4, 8, 16, 32, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60|Jami: 5703", DisplayName = "Yuz marta")]
+    [DataRow("1000000", "3", "1000000", "Kutishlar: 1000000, 1000000, 1000000|Jami: 3000000", DisplayName = "Katta sonlar")]
+    public void Kutishlar(string birinchi, string soni, string chegara, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa194", birinchi, soni, chegara));
+}

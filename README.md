@@ -201,6 +201,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa191](vazifalar/Vazifa191) | Kassa jurnali | 20.10-20.11 |
 | [Vazifa192](vazifalar/Vazifa192) | Bitta ombor, ikki xil narsa | 15.13 |
 | [Vazifa193](vazifalar/Vazifa193) | Rasmlarni moslash | 15.14 |
+| [Vazifa194](vazifalar/Vazifa194) | Kutish jadvali | 23.2 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
