@@ -203,6 +203,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa193](vazifalar/Vazifa193) | Rasmlarni moslash | 15.14 |
 | [Vazifa194](vazifalar/Vazifa194) | Kutish jadvali | 23.2 |
 | [Vazifa195](vazifalar/Vazifa195) | Kir yuvish navbati | 23.3 |
+| [Vazifa196](vazifalar/Vazifa196) | Keshmi yoki bankmi? | 23.4 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

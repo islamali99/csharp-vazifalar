@@ -4474,3 +4474,16 @@ public sealed class Vazifa195Tests
     public void Navbat(string kirish, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa195", [.. kirish.Split('|'), ""]));
 }
+
+[TestClass]
+public sealed class Vazifa196Tests
+{
+    [TestMethod]
+    [DataRow("10|0 dollar|4 dollar|9 yevro|10 dollar|12 tozala yevro|13 yevro|19 dollar|20 dollar", "0 dollar: bank|4 dollar: kesh|9 yevro: bank|10 dollar: bank|13 yevro: bank|19 dollar: kesh|20 dollar: bank", DisplayName = "README misoli")]
+    [DataRow("5|0 dollar|3 dollar|4 dollar|6 dollar", "0 dollar: bank|3 dollar: kesh|4 dollar: kesh|6 dollar: bank", DisplayName = "O'qish muddatni uzaytirmaydi")]
+    [DataRow("5|0 dollar|1 tozala yevro|2 dollar|2 yevro|3 tozala dollar|3 dollar|4 yevro", "0 dollar: bank|2 dollar: kesh|2 yevro: bank|3 dollar: bank|4 yevro: kesh", DisplayName = "Tozalash faqat o'z valyutasiga")]
+    [DataRow("0|1 dollar|1 dollar", "1 dollar: bank|1 dollar: bank", DisplayName = "Nol daqiqalik kesh")]
+    [DataRow("60|100 rubl|159 rubl|160 rubl|219 rubl", "100 rubl: bank|159 rubl: kesh|160 rubl: bank|219 rubl: kesh", DisplayName = "Yangilangan kurs yana to'liq muddat yashaydi")]
+    public void Kesh(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa196", [.. kirish.Split('|'), ""]));
+}
