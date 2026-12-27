@@ -4461,3 +4461,16 @@ public sealed class Vazifa194Tests
     public void Kutishlar(string birinchi, string soni, string chegara, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa194", birinchi, soni, chegara));
 }
+
+[TestClass]
+public sealed class Vazifa195Tests
+{
+    [TestMethod]
+    [DataRow("2|qosh|qosh|qosh|keyingi|holat 1|holat 2|keyingi|holat 1|holat 7", "Chipta: 1|Chipta: 2|Joy yo'q|1: tayyorlanyapti|2: navbatda|1: tayyor|7: topilmadi", DisplayName = "README misoli")]
+    [DataRow("1|qosh|qosh|keyingi|qosh|holat 2|holat 3", "Chipta: 1|Joy yo'q|Chipta: 2|2: navbatda|3: topilmadi", DisplayName = "Rad etilgan ish raqam olmaydi")]
+    [DataRow("3|keyingi|qosh|keyingi|keyingi|holat 1|keyingi|qosh|holat 2", "Chipta: 1|1: tayyor|Chipta: 2|2: navbatda", DisplayName = "Bo'sh navbatda keyingi")]
+    [DataRow("0|qosh|holat 1|keyingi|qosh", "Joy yo'q|1: topilmadi|Joy yo'q", DisplayName = "Joyi yo'q kirxona")]
+    [DataRow("3|qosh|qosh|qosh|keyingi|keyingi|holat 1|holat 2|holat 3", "Chipta: 1|Chipta: 2|Chipta: 3|1: tayyor|2: tayyorlanyapti|3: navbatda", DisplayName = "Birinchi kelgan birinchi")]
+    public void Navbat(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa195", [.. kirish.Split('|'), ""]));
+}

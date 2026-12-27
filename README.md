@@ -202,6 +202,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa192](vazifalar/Vazifa192) | Bitta ombor, ikki xil narsa | 15.13 |
 | [Vazifa193](vazifalar/Vazifa193) | Rasmlarni moslash | 15.14 |
 | [Vazifa194](vazifalar/Vazifa194) | Kutish jadvali | 23.2 |
+| [Vazifa195](vazifalar/Vazifa195) | Kir yuvish navbati | 23.3 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 
