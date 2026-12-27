@@ -4487,3 +4487,16 @@ public sealed class Vazifa196Tests
     public void Kesh(string kirish, string javob)
         => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa196", [.. kirish.Split('|'), ""]));
 }
+
+[TestClass]
+public sealed class Vazifa197Tests
+{
+    [TestMethod]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"a1\"}}|{\"ok\":true,\"result\":{\"request_id\":\"a1\",\"verification_status\":{\"status\":\"code_invalid\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"a1\",\"verification_status\":{\"status\":\"code_valid\"}}}|{\"ok\":false,\"error\":\"ACCESS_TOKEN_INVALID\"}", "a1: yuborildi|a1: kod xato|a1: kod to'g'ri|rad etildi: ACCESS_TOKEN_INVALID", DisplayName = "README misoli")]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"b7\",\"verification_status\":{\"status\":\"code_max_attempts_exceeded\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"b8\",\"verification_status\":{\"status\":\"expired\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"b9\",\"verification_status\":null}}", "b7: urinishlar tugadi|b8: muddati o'tgan|b9: yuborildi", DisplayName = "Qolgan holatlar va null")]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"c1\",\"verification_status\":{\"status\":\"code_locked\"}}}|{\"ok\":true,\"result\":{\"request_id\":\"c2\",\"verification_status\":{\"status\":\"code_valid\"}}}", "c1: noma'lum holat (code_locked)|c2: kod to'g'ri", DisplayName = "Noma'lum holatda yiqilmaydi")]
+    [DataRow("{\"ok\":true,\"result\":{\"request_id\":\"d4\",\"phone_number\":\"998901234567\",\"request_cost\":0.01,\"delivery_status\":{\"status\":\"read\",\"updated_at\":1740826645},\"verification_status\":{\"status\":\"code_valid\"}}}", "d4: kod to'g'ri", DisplayName = "Ortiqcha maydonlar")]
+    [DataRow("{\"ok\":false,\"error\":\"PHONE_NUMBER_INVALID\"}|{\"ok\":false,\"result\":null,\"error\":\"CODE_LENGTH_REQUIRED\"}", "rad etildi: PHONE_NUMBER_INVALID|rad etildi: CODE_LENGTH_REQUIRED", DisplayName = "Faqat rad javoblari")]
+    public void Konvert(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa197", [.. kirish.Split('|'), ""]));
+}
