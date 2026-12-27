@@ -1,0 +1,10 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/webhook
+Content-Type: application/json
+
+{ "eventId": "t-1", "vaqt": "2026-12-27", "data": { "ism": "Ali", "summa": 50000 } }
+
+###
+GET {{server}}/balans/Ali

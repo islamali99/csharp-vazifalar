@@ -1,0 +1,10 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/chek
+Content-Type: application/json
+
+{ "nom": "olma", "narx": 12000, "soni": 3 }
+
+###
+GET {{server}}/jami

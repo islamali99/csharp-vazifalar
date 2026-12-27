@@ -1,0 +1,7 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/tekshir
+Content-Type: application/json
+
+{ "kalit": "sinov-123" }
