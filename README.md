@@ -179,6 +179,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa169](vazifalar/Vazifa169) | Yurak urishi | 18.17 |
 | [Vazifa170](vazifalar/Vazifa170) | Qatlamli sozlama | 18.19 |
 | [Vazifa171](vazifalar/Vazifa171) | Qisqa havolalar serveri | 18.21 |
+| [Vazifa172](vazifalar/Vazifa172) | So'rov yo'lidagi postlar | 18.24 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

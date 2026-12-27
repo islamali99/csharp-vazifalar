@@ -2,7 +2,7 @@
 
 **Video:** 18.21
 
-18-bo'limning yakuniy vazifasi. Kutubxonaga bo'lish shart emas, lekin mantiq alohida classda tursin.
+Kutubxonaga bo'lish shart emas, lekin mantiq alohida classda tursin.
 
 | So'rov | Javob |
 |---|---|

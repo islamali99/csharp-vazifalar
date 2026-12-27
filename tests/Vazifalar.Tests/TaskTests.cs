@@ -4124,3 +4124,68 @@ public sealed class Vazifa170Tests
         Assert.IsNull(Chaqir("Manba", "Bot"));
     }
 }
+
+[TestClass]
+public sealed class Vazifa172Tests
+{
+    [TestMethod]
+    [DataRow("sinov|3|503 503 200", "kalit=sinov -> 503|kalit=sinov -> 503|kalit=sinov -> 200|Javob: 200", DisplayName = "README misoli")]
+    [DataRow("a|2|500", "kalit=a -> 500|kalit=a -> 500|Javob: 500", DisplayName = "Urinishlar tugadi")]
+    [DataRow("a|5|404 200", "kalit=a -> 404|Javob: 404", DisplayName = "404 da qayta urinmaydi")]
+    [DataRow("a|1|503 200", "kalit=a -> 503|Javob: 503", DisplayName = "Bitta urinish")]
+    public void Zanjir(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa172", kirish.Split('|')));
+
+    [TestMethod]
+    [DataRow(null, "yangi")]
+    [DataRow("eski", "eski")]
+    public async Task Kalit(string? oldin, string kutilgan)
+    {
+        TaskRunner.Run("Vazifa172", "a", "1", "200");
+        List<string> kelgan = [];
+        using var http = Ulash("KalitQoyuvchi", "yangi", sorov =>
+        {
+            kelgan.AddRange(sorov.Headers.TryGetValues("X-Kalit", out var qiymatlar) ? qiymatlar : []);
+            return 200;
+        });
+        using var xabar = new HttpRequestMessage(HttpMethod.Get, "http://soxta/");
+        if(oldin is not null) xabar.Headers.Add("X-Kalit", oldin);
+        await http.SendAsync(xabar);
+        Assert.AreEqual(kutilgan, string.Join(", ", kelgan), "`X-Kalit` sarlavhasi.");
+    }
+
+    [TestMethod]
+    [DataRow(3, 500, 3)]
+    [DataRow(3, 401, 1)]
+    [DataRow(1, 503, 1)]
+    public async Task Urinishlar(int urinish, int kod, int kutilgan)
+    {
+        TaskRunner.Run("Vazifa172", "a", "1", "200");
+        var soni = 0;
+        using var http = Ulash("QaytaUrinuvchi", urinish, _ =>
+        {
+            soni++;
+            return kod;
+        });
+        var javob = await http.GetAsync("http://soxta/");
+        Assert.AreEqual(kod, (int)javob.StatusCode);
+        Assert.AreEqual(kutilgan, soni, $"Server doim {kod} qaytaradi, urinish {urinish}: so'rovlar soni.");
+    }
+
+    private static HttpClient Ulash(string nomi, object qiymat, Func<HttpRequestMessage, int> server)
+    {
+        var type = TaskRunner.Type("Vazifa172", nomi, "class");
+        var konstruktor = type.GetConstructor([qiymat.GetType()]);
+        Assert.IsNotNull(konstruktor, $"`{nomi}` konstruktori README dagidek bo'lsin.");
+        var post = konstruktor.Invoke([qiymat]) as DelegatingHandler;
+        Assert.IsNotNull(post, $"`{nomi}` `DelegatingHandler` dan meros olsin.");
+        post.InnerHandler = new Server(server);
+        return new HttpClient(post);
+    }
+
+    private sealed class Server(Func<HttpRequestMessage, int> javob) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => Task.FromResult(new HttpResponseMessage((System.Net.HttpStatusCode)javob(request)));
+    }
+}

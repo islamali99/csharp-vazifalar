@@ -187,6 +187,7 @@
     <ProjectReference Include="..\..\vazifalar\Vazifa169\Vazifa169.csproj" />
     <ProjectReference Include="..\..\vazifalar\Vazifa170\Vazifa170.csproj" />
     <ProjectReference Include="..\..\vazifalar\Vazifa171\Vazifa171.csproj" />
+    <ProjectReference Include="..\..\vazifalar\Vazifa172\Vazifa172.csproj" />
   </ItemGroup>
 
 </Project>
