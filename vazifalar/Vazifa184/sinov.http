@@ -1,0 +1,22 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/sinflar
+Content-Type: application/json
+
+{ "nom": "5-A" }
+
+###
+POST {{server}}/api/sinflar/1/oquvchilar
+Content-Type: application/json
+
+{ "ism": "Ali" }
+
+###
+GET {{server}}/api/sinflar
+
+###
+PUT {{server}}/api/oquvchilar/1/sinf
+Content-Type: application/json
+
+{ "sinfId": 2 }

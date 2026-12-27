@@ -1,0 +1,21 @@
+@server = http://localhost:5100
+
+@token = eyJ...
+
+###
+GET {{server}}/api/kitoblar
+
+###
+POST {{server}}/api/kitoblar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nom": "Shum bola" }
+
+###
+POST {{server}}/api/kitoblar/1/olish
+Authorization: Bearer {{token}}
+
+###
+GET {{server}}/api/kitoblar/meniki
+Authorization: Bearer {{token}}

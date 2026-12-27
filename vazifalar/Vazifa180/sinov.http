@@ -1,0 +1,10 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/kitoblar
+Content-Type: application/json
+
+{ "nom": "Shum bola", "muallif": "G'afur G'ulom", "yil": 1936, "narx": 40000 }
+
+###
+GET {{server}}/api/kitoblar?yildan=1930&tartib=-narx&sahifa=1&olcham=5

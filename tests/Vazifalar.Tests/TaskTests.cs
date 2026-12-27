@@ -1,4 +1,9 @@
+using System.Buffers.Text;
 using System.Globalization;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Vazifalar.Tests;
@@ -4188,4 +4193,119 @@ public sealed class Vazifa172Tests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             => Task.FromResult(new HttpResponseMessage((System.Net.HttpStatusCode)javob(request)));
     }
+}
+
+[TestClass]
+public sealed class Vazifa173Tests
+{
+    [TestMethod]
+    [DataRow("/yordam|/salom Ali|/teskari olma|/uzunlik salom dunyo|/raqs", "/salom: ism bilan salomlashadi|/teskari: so'zni teskari yozadi|/uzunlik: belgilar sonini aytadi|Salom, Ali!|amlo|11|Bunday buyruq yo'q", DisplayName = "README misoli")]
+    [DataRow("/salom Vali Aliyev|/teskari a b", "Salom, Vali Aliyev!|b a", DisplayName = "Gapda bo'sh joy")]
+    [DataRow("salom|/yordamchi|/Salom Ali", "Bunday buyruq yo'q|Bunday buyruq yo'q|Bunday buyruq yo'q", DisplayName = "Notanish buyruqlar")]
+    public void Buyruqlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa173", kirish.Split('|')));
+
+    [TestMethod]
+    public void YangiBuyruqOzidanPaydoBoladi()
+    {
+        TaskRunner.Run("Vazifa173", "/yordam");
+        var yorliq = TaskRunner.Type("Vazifa173", "BuyruqAttribute", "class");
+        var menyu = TaskRunner.Type("Vazifa173", "Menyu", "class");
+        var konstruktor = yorliq.GetConstructor([typeof(string), typeof(string)]);
+        Assert.IsNotNull(konstruktor, "`BuyruqAttribute(string nom, string izoh)` topilmadi.");
+        var joyi = (AttributeUsageAttribute?)Attribute.GetCustomAttribute(yorliq, typeof(AttributeUsageAttribute));
+        Assert.AreEqual(AttributeTargets.Method, joyi?.ValidOn, "`[Buyruq]` faqat metodga qo'yilsin: `AttributeUsage`.");
+
+        // A class the student has never seen: two commands and one ordinary method.
+        var modul = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("Sinov173"), AssemblyBuilderAccess.Run).DefineDynamicModule("m");
+        var tur = modul.DefineType("Boshqa", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        Metod(tur, "Bir", "/z-oxirgi", "z izohi");
+        Metod(tur, "Ikki", "/a-birinchi", "a izohi");
+        Metod(tur, "Oddiy", null, null);
+        var obyekt = Activator.CreateInstance(menyu, tur.CreateType());
+        var bajar = menyu.GetMethod("Bajar", [typeof(string)]);
+        Assert.IsNotNull(bajar, "`public string Bajar(string qator)` topilmadi.");
+
+        TaskRunner.Lines(["/a-birinchi: a izohi", "/z-oxirgi: z izohi"], ((string)bajar.Invoke(obyekt, ["/yordam"])!).ReplaceLineEndings("\n").Trim().Split('\n'));
+        Assert.AreEqual("Bir:salom dunyo", bajar.Invoke(obyekt, ["/z-oxirgi salom dunyo"]));
+        Assert.AreEqual("Ikki:", bajar.Invoke(obyekt, ["/a-birinchi"]), "Gap bo'lmasa, bo'sh matn beriladi.");
+        Assert.AreEqual("Bunday buyruq yo'q", bajar.Invoke(obyekt, ["/salom Ali"]), "`Menyu` faqat berilgan classdagi buyruqlarni bilsin.");
+
+        void Metod(TypeBuilder joy, string nomi, string? buyruq, string? izoh)
+        {
+            var metod = joy.DefineMethod(nomi, MethodAttributes.Public | MethodAttributes.Static, typeof(string), [typeof(string)]);
+            var il = metod.GetILGenerator();
+            il.Emit(OpCodes.Ldstr, nomi + ":");
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Call, typeof(string).GetMethod("Concat", [typeof(string), typeof(string)])!);
+            il.Emit(OpCodes.Ret);
+            if(buyruq is not null) metod.SetCustomAttribute(new CustomAttributeBuilder(konstruktor, [buyruq, izoh]));
+        }
+    }
+}
+
+[TestClass]
+public sealed class Vazifa181Tests
+{
+    private const string Kalit = "sinov-kaliti-juda-uzun-bolsin-32-belgi";
+    private const string Sarlavha = """{"alg":"HS256","typ":"JWT"}""";
+
+    [TestMethod]
+    public void ReadmeMisoli()
+    {
+        var yaroqli = Token("""{"sub":"ali","role":"oquvchi","exp":1800000000}""");
+        var eski = Token("""{"sub":"vali","role":"admin","exp":1700000000}""");
+        TaskRunner.Lines(["ali, oquvchi", "muddati o'tgan", "imzo noto'g'ri", "token emas"], TaskRunner.Run("Vazifa181", Kalit, "1750000000", yaroqli, eski, yaroqli[..^5] + "AAAAA", "salom"));
+    }
+
+    [TestMethod]
+    public void Muddat()
+    {
+        var token = Token("""{"exp":1000,"role":"admin","sub":"o'ktam"}""");
+        Assert.AreEqual("o'ktam, admin", Tekshir(token, 999));
+        Assert.AreEqual("muddati o'tgan", Tekshir(token, 1000), "`exp` hozirgi vaqtga teng: endi yaramaydi.");
+    }
+
+    [TestMethod]
+    public void SoxtaTokenlar()
+    {
+        const string malumot = """{"sub":"ali","role":"admin","exp":2000}""";
+        var asl = Token("""{"sub":"ali","role":"oquvchi","exp":2000}""").Split('.');
+        Assert.AreEqual("imzo noto'g'ri", Tekshir($"{asl[0]}.{Yoz(malumot)}.{asl[2]}", 1000), "Roli almashtirilgan token.");
+        Assert.AreEqual("imzo noto'g'ri", Tekshir(Token(malumot, kalit: "boshqa-kalit-ham-juda-uzun-bolsin-32"), 1000), "Boshqa kalit bilan yasalgan token.");
+        var imzosiz = Yoz("""{"alg":"none","typ":"JWT"}""") + "." + Yoz(malumot) + ".";
+        Assert.AreEqual("imzo noto'g'ri", Tekshir(imzosiz, 1000), "`alg: none` li imzosiz token.");
+        Assert.AreEqual("imzo noto'g'ri", Tekshir(Token("""{"sub":"ali","role":"admin","exp":1}""", kalit: "boshqa-kalit-ham-juda-uzun-bolsin-32"), 1000), "Avval imzo, keyin muddat.");
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(".")]
+    [DataRow("..")]
+    [DataRow("a.b")]
+    [DataRow("a.b.c")]
+    [DataRow("a.b.c.d")]
+    [DataRow("salom dunyo")]
+    [DataRow("!!!.???.***")]
+    public void TokenEmas(string matn) => Assert.AreEqual("token emas", Tekshir(matn, 1000));
+
+    [TestMethod]
+    public void OrtiqchaBolak() => Assert.AreEqual("token emas", Tekshir(Token("""{"sub":"ali","role":"admin","exp":2000}""") + ".x", 1000), "To'rt bo'lakli matn token emas.");
+
+    private static string Tekshir(string token, long hozir)
+    {
+        TaskRunner.Run("Vazifa181", Kalit, "1");
+        var tur = TaskRunner.Type("Vazifa181", "TokenTekshiruvchi", "class");
+        var metod = tur.GetMethod("Tekshir", [typeof(string), typeof(long)]);
+        Assert.IsNotNull(metod, "`public string Tekshir(string token, long hozir)` topilmadi.");
+        return (string)metod.Invoke(Activator.CreateInstance(tur, Kalit), [token, hozir])!;
+    }
+
+    private static string Token(string malumot, string kalit = Kalit)
+    {
+        var matn = Yoz(Sarlavha) + "." + Yoz(malumot);
+        return matn + "." + Base64Url.EncodeToString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(kalit), Encoding.UTF8.GetBytes(matn)));
+    }
+
+    private static string Yoz(string matn) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(matn));
 }

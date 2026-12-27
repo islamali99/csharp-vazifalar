@@ -1,0 +1,13 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/eslatmalar
+Content-Type: application/json
+
+{ "matn": "Kitob olish" }
+
+###
+GET {{server}}/api/eslatmalar/1
+
+###
+DELETE {{server}}/api/eslatmalar/1

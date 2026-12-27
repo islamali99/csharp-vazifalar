@@ -1,0 +1,19 @@
+@server = http://localhost:5100
+
+@kalit = sinov
+
+###
+GET {{server}}/bolish/7/2
+X-Kalit: {{kalit}}
+
+###
+GET {{server}}/bolish/7/0
+X-Kalit: {{kalit}}
+
+###
+# Kalitsiz: 401
+GET {{server}}/bolish/7/2
+
+###
+GET {{server}}/hisob
+X-Kalit: {{kalit}}

@@ -1,0 +1,16 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/buyurtmalar
+Content-Type: application/json
+
+{ "tur": "olib-ketish", "mijoz": "Ali", "summa": 40000, "daqiqa": 20 }
+
+###
+POST {{server}}/api/buyurtmalar
+Content-Type: application/json
+
+{ "mijoz": "Vali", "summa": 40000, "manzil": "Navoiy ko'chasi 5", "tur": "yetkazish" }
+
+###
+GET {{server}}/api/buyurtmalar

@@ -1,0 +1,16 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/api/ishlar
+Content-Type: application/json
+
+{ "nom": "Non olish" }
+
+###
+PUT {{server}}/api/ishlar/1
+Content-Type: application/json
+
+{ "nom": "Non olish", "holat": "Tayyor" }
+
+###
+GET {{server}}/api/ishlar?holat=Tayyor
