@@ -167,6 +167,7 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa157](vazifalar/Vazifa157) | Har turga bitta filtr | 13.9 |
 | [Vazifa158](vazifalar/Vazifa158) | Hisob ogohlantiradi | 13.10 |
 | [Vazifa159](vazifalar/Vazifa159) | Harorat o'zgarsa | 13.11 |
+| [Vazifa160](vazifalar/Vazifa160) | Chop markazi | 12.11 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

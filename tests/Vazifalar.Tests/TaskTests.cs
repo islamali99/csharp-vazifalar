@@ -3733,3 +3733,35 @@ public sealed class Vazifa159Tests
 
     private void Yozib_ol(object? kim, EventArgs nima) => xabarlar.Add((kim, nima));
 }
+
+[TestClass]
+public sealed class Vazifa160Tests
+{
+    [TestMethod]
+    [DataRow("oddiy salom|oddiy salom 2|rangli salom 3|faks salom|pochta salom|tamom", "salom|salom, salom|*salom*, *salom*, *salom*|Faks: salom|Pochta: salom", DisplayName = "README misoli")]
+    [DataRow("rangli a|rangli b 1|oddiy c 1|tamom", "*a*|*b*|c", DisplayName = "Bitta nusxa")]
+    [DataRow("pochta x|faks y|tamom", "Pochta: x|Faks: y")]
+    public void Buyruqlar(string kirish, string javob)
+        => TaskRunner.Lines(javob.Split('|'), TaskRunner.Run("Vazifa160", kirish.Split('|')));
+
+    [TestMethod]
+    public void Printerlar()
+    {
+        TaskRunner.Run("Vazifa160", "tamom");
+        var ota = TaskRunner.Type("Vazifa160", "Printer", "class");
+        var rangli = TaskRunner.Type("Vazifa160", "RangliPrinter", "class");
+        Assert.AreEqual(ota, rangli.BaseType, "`RangliPrinter` `Printer` dan meros olsin.");
+        var bitta = ota.GetMethod("Chop", [typeof(string)]);
+        var nusxali = ota.GetMethod("Chop", [typeof(string), typeof(int)]);
+        Assert.IsNotNull(bitta, "`public virtual string Chop(string matn)` topilmadi.");
+        Assert.IsNotNull(nusxali, "`public string Chop(string matn, int nusxa)` topilmadi.");
+        Assert.IsFalse(nusxali.IsVirtual, "Nusxali `Chop` `virtual` bo'lmasin.");
+        var obyekt = Activator.CreateInstance(rangli);
+        Assert.AreEqual("*a*", bitta.Invoke(obyekt, ["a"]), "`Printer` havolasidan ham rangli chiqsin: `override` bormi?");
+        Assert.AreEqual("*a*, *a*", nusxali.Invoke(obyekt, ["a", 2]), "Nusxali `Chop` bitta parametrli `Chop` ni chaqirsin.");
+        Assert.AreEqual("a", bitta.Invoke(Activator.CreateInstance(ota), ["a"]));
+        Assert.IsEmpty(rangli.GetMember("Yubor"), "Ochiq `Yubor` bo'lmasin, explicit yozing: `string IFaks.Yubor(string matn)`.");
+        Assert.AreEqual("Faks: b", TaskRunner.Type("Vazifa160", "IFaks", "interface").GetMethod("Yubor")?.Invoke(obyekt, ["b"]));
+        Assert.AreEqual("Pochta: b", TaskRunner.Type("Vazifa160", "IPochta", "interface").GetMethod("Yubor")?.Invoke(obyekt, ["b"]));
+    }
+}
