@@ -47,7 +47,7 @@ internal sealed class ServerRunner : IDisposable
         var port = FreePort();
         // Hundreds of new connections at once overflow the system's queue and are refused,
         // so parallel requests share a limited number of them.
-        http = new HttpClient(new SocketsHttpHandler { MaxConnectionsPerServer = 32 })
+        http = new HttpClient(new SocketsHttpHandler { MaxConnectionsPerServer = 32, AllowAutoRedirect = false })
         {
             BaseAddress = new Uri($"http://127.0.0.1:{port}"),
             Timeout = TimeSpan.FromSeconds(20),

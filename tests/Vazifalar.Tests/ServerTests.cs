@@ -418,3 +418,82 @@ public sealed class Vazifa154Tests : ServerTest
     private static string Sarlavha(Javob javob, string nom)
         => javob.Xabar.Headers.TryGetValues(nom, out var qiymatlar) ? string.Join(",", qiymatlar) : "";
 }
+
+[TestClass]
+public sealed class Vazifa171Tests : ServerTest
+{
+    [TestMethod]
+    public async Task QisqartirVaOch()
+    {
+        var server = await Yoq("Vazifa171");
+        var yangi = await Yangi(server, "https://github.com/dotnet?tab=repositories", HttpStatusCode.Created);
+        var kod = yangi.GetProperty("kod").GetString()!;
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(kod, "^[A-Za-z0-9_-]{6,}$"), $"Kod boshqacha: `{kod}`");
+        Assert.AreEqual(0, yangi.GetProperty("ochilgan").GetInt32());
+        var bor = await Yangi(server, "https://github.com/dotnet?tab=repositories", HttpStatusCode.OK);
+        Assert.AreEqual(kod, bor.GetProperty("kod").GetString(), "Bitta havolaga bitta kod.");
+
+        var ochish = await server.Get($"/{kod}");
+        Assert.AreEqual(HttpStatusCode.Redirect, ochish.Kod, $"GET /{kod}");
+        Assert.AreEqual("https://github.com/dotnet?tab=repositories", ochish.Xabar.Headers.Location?.OriginalString);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await server.Get("/yoqyoqyoq")).Kod, "Yo'q kod");
+    }
+
+    [TestMethod]
+    [DataRow("javascript:alert(1)")]
+    [DataRow("file:///etc/passwd")]
+    [DataRow("github.com")]
+    [DataRow("")]
+    public async Task YomonManzil(string asl)
+    {
+        var server = await Yoq("Vazifa171");
+        var javob = await server.Post("/havolalar", JsonSerializer.Serialize(new { asl }));
+        Assert.AreEqual(HttpStatusCode.BadRequest, javob.Kod, $"`{asl}` qabul qilinmasin.");
+    }
+
+    [TestMethod]
+    public async Task Royxat()
+    {
+        var server = await Yoq("Vazifa171");
+        List<string> kodlar = [];
+        for(var i = 0; i < 3; i++) kodlar.Add((await Yangi(server, $"https://sayt.uz/{i}", HttpStatusCode.Created)).GetProperty("kod").GetString()!);
+        await server.Get($"/{kodlar[2]}");
+        await server.Get($"/{kodlar[2]}");
+        await server.Get($"/{kodlar[1]}");
+
+        Assert.AreEqual($"3: {kodlar[2]} 2, {kodlar[1]} 1, {kodlar[0]} 0", await Sahifa(server, "/havolalar"));
+        Assert.AreEqual($"3: {kodlar[0]} 0", await Sahifa(server, "/havolalar?sahifa=2&olcham=2"));
+        Assert.AreEqual("3: ", await Sahifa(server, "/havolalar?sahifa=9"));
+        foreach(var xato in new[] { "?sahifa=0", "?olcham=0" })
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, (await server.Get("/havolalar" + xato)).Kod, xato);
+        }
+    }
+
+    [TestMethod]
+    public async Task BirVaqtda()
+    {
+        var server = await Yoq("Vazifa171");
+        var kod = (await Yangi(server, "https://sayt.uz", HttpStatusCode.Created)).GetProperty("kod").GetString();
+        await Task.WhenAll(Enumerable.Range(0, 6000).Select(i => i % 10 != 0
+            ? server.Get($"/{kod}")
+            : server.Post("/havolalar", $$"""{ "asl": "https://sayt.uz/{{i}}" }""")));
+        Assert.AreEqual($"601: {kod} 5400", await Sahifa(server, "/havolalar?olcham=1"), "601 ta havola, birinchisi 5400 marta ochilgan.");
+    }
+
+    private static async Task<JsonElement> Yangi(ServerRunner server, string asl, HttpStatusCode kutilgan)
+    {
+        var javob = await server.Post("/havolalar", JsonSerializer.Serialize(new { asl }));
+        Assert.AreEqual(kutilgan, javob.Kod, $"POST /havolalar: {asl}\n{javob.Tana}");
+        Assert.AreEqual(asl, javob.Json.GetProperty("asl").GetString());
+        return javob.Json;
+    }
+
+    private static async Task<string> Sahifa(ServerRunner server, string yol)
+    {
+        var javob = await server.Get(yol);
+        Assert.AreEqual(HttpStatusCode.OK, javob.Kod, $"GET {yol}");
+        var qatorlar = javob.Json.GetProperty("havolalar").EnumerateArray().Select(h => $"{h.GetProperty("kod").GetString()} {h.GetProperty("ochilgan").GetInt32()}");
+        return $"{javob.Json.GetProperty("jami").GetInt32()}: {string.Join(", ", qatorlar)}";
+    }
+}

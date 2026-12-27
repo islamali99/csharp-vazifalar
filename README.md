@@ -162,6 +162,24 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa152](vazifalar/Vazifa152) | Omadli son | 17.10 |
 | [Vazifa153](vazifalar/Vazifa153) | Ishlar ro'yxati | 17.12 |
 | [Vazifa154](vazifalar/Vazifa154) | Ruxsatli sayt | 17.14 |
+| [Vazifa155](vazifalar/Vazifa155) | Qaysar so'rovchi | 13.7 |
+| [Vazifa156](vazifalar/Vazifa156) | Aksiyali mahsulot | 13.8 |
+| [Vazifa157](vazifalar/Vazifa157) | Har turga bitta filtr | 13.9 |
+| [Vazifa158](vazifalar/Vazifa158) | Hisob ogohlantiradi | 13.10 |
+| [Vazifa159](vazifalar/Vazifa159) | Harorat o'zgarsa | 13.11 |
+| [Vazifa160](vazifalar/Vazifa160) | Chop markazi | 12.11 |
+| [Vazifa161](vazifalar/Vazifa161) | Fayl o'zgarganmi? | 18.2 |
+| [Vazifa162](vazifalar/Vazifa162) | Garderob | 18.3 |
+| [Vazifa163](vazifalar/Vazifa163) | Katalog | 18.4 |
+| [Vazifa164](vazifalar/Vazifa164) | Kundalik baholar | 18.7 |
+| [Vazifa165](vazifalar/Vazifa165) | To'lov usullari | 18.8 |
+| [Vazifa166](vazifalar/Vazifa166) | Hayvonot bog'i | 18.10 |
+| [Vazifa167](vazifalar/Vazifa167) | Omadli o'yin | 18.11 |
+| [Vazifa168](vazifalar/Vazifa168) | O'z konteyneringiz | 18.13 |
+| [Vazifa169](vazifalar/Vazifa169) | Yurak urishi | 18.17 |
+| [Vazifa170](vazifalar/Vazifa170) | Qatlamli sozlama | 18.19 |
+| [Vazifa171](vazifalar/Vazifa171) | Qisqa havolalar serveri | 18.21 |
+| [Vazifa172](vazifalar/Vazifa172) | So'rov yo'lidagi postlar | 18.24 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

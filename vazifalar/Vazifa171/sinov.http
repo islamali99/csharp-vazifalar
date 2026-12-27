@@ -1,0 +1,14 @@
+@server = http://localhost:5100
+
+###
+POST {{server}}/havolalar
+Content-Type: application/json
+
+{ "asl": "https://github.com" }
+
+###
+# Oldingi javobdagi kodni yozing
+GET {{server}}/mW4fcU
+
+###
+GET {{server}}/havolalar?sahifa=1&olcham=10
