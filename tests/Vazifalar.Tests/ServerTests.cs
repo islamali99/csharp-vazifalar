@@ -1097,3 +1097,248 @@ public sealed class Vazifa184Tests : ServerTest
 
     private static Task<Javob> Ochir(ServerRunner server, string yol) => server.Send(new(HttpMethod.Delete, yol));
 }
+
+[TestClass]
+public sealed class Vazifa185Tests : ServerTest
+{
+    [TestMethod]
+    public async Task Yozilish()
+    {
+        var server = await Yoq("Vazifa185");
+        Json("[]", await server.Get("/api/togaraklar"), "Boshida bo'sh");
+        await Toldir(server);
+        Json("""[{ "id": 1, "nom": "Shaxmat", "soni": 2 }, { "id": 2, "nom": "Futbol", "soni": 1 }, { "id": 3, "nom": "Rasm", "soni": 0 }]""", await server.Get("/api/togaraklar"), "Ro'yxat");
+        Json("""{ "id": 2, "ism": "Vali", "togaraklar": ["Futbol", "Shaxmat"] }""", await server.Get("/api/oquvchilar/2"), "Valining to'garaklari, nomi bo'yicha");
+        Json("""{ "id": 3, "ism": "Guli", "togaraklar": [] }""", await server.Get("/api/oquvchilar/3"), "To'garagi yo'q o'quvchi");
+
+        Kod(HttpStatusCode.NoContent, await Azo(server, HttpMethod.Put, 1, 2), "Ikkinchi marta yozilish");
+        Json("""{ "id": 2, "ism": "Vali", "togaraklar": ["Futbol", "Shaxmat"] }""", await server.Get("/api/oquvchilar/2"), "Takror yozilgandan keyin");
+    }
+
+    [TestMethod]
+    public async Task Chiqish()
+    {
+        var server = await Yoq("Vazifa185");
+        await Toldir(server);
+        Kod(HttpStatusCode.NoContent, await Azo(server, HttpMethod.Delete, 1, 2), "Vali shaxmatdan chiqdi");
+        Kod(HttpStatusCode.NotFound, await Azo(server, HttpMethod.Delete, 1, 2), "A'zo bo'lmagan o'quvchini chiqarish");
+        Json("""{ "id": 2, "ism": "Vali", "togaraklar": ["Futbol"] }""", await server.Get("/api/oquvchilar/2"), "Vali o'chmasin, futbolda qolsin");
+        Kod(HttpStatusCode.NoContent, await server.Send(new(HttpMethod.Delete, "/api/oquvchilar/2")), "O'quvchini o'chirish");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/oquvchilar/2"), "O'chirilgan o'quvchi");
+        Json("""[{ "id": 1, "nom": "Shaxmat", "soni": 1 }, { "id": 2, "nom": "Futbol", "soni": 0 }, { "id": 3, "nom": "Rasm", "soni": 0 }]""", await server.Get("/api/togaraklar"), "To'garaklar joyida");
+    }
+
+    [TestMethod]
+    public async Task YoqVaQaytaIshgaTushish()
+    {
+        using(var server = await ServerRunner.Start("Vazifa185", Papka))
+        {
+            await Toldir(server);
+            foreach(var usul in new[] { HttpMethod.Put, HttpMethod.Delete })
+            {
+                Kod(HttpStatusCode.NotFound, await Azo(server, usul, 99, 1), $"{usul}: yo'q to'garak");
+                Kod(HttpStatusCode.NotFound, await Azo(server, usul, 1, 99), $"{usul}: yo'q o'quvchi");
+            }
+            Kod(HttpStatusCode.NotFound, await server.Get("/api/oquvchilar/99"), "GET yo'q o'quvchi");
+            Kod(HttpStatusCode.NotFound, await server.Send(new(HttpMethod.Delete, "/api/oquvchilar/99")), "DELETE yo'q o'quvchi");
+        }
+
+        Assert.IsTrue(File.Exists(Path.Combine(Papka, "togarak.db")), "Baza fayli `togarak.db` bo'lsin.");
+        var qayta = await Yoq("Vazifa185");
+        Json("""{ "id": 2, "ism": "Vali", "togaraklar": ["Futbol", "Shaxmat"] }""", await qayta.Get("/api/oquvchilar/2"), "Qayta ishga tushgandan keyin");
+    }
+
+    private static async Task Toldir(ServerRunner server)
+    {
+        foreach(var (id, nom) in new[] { (1, "Shaxmat"), (2, "Futbol"), (3, "Rasm") })
+        {
+            var javob = await server.Post("/api/togaraklar", $$"""{ "nom": "{{nom}}" }""");
+            Kod(HttpStatusCode.Created, javob, "Yangi to'garak");
+            Json($$"""{ "id": {{id}}, "nom": "{{nom}}" }""", javob, "Yangi to'garak");
+        }
+        foreach(var (id, ism) in new[] { (1, "Ali"), (2, "Vali"), (3, "Guli") })
+        {
+            var javob = await server.Post("/api/oquvchilar", $$"""{ "ism": "{{ism}}" }""");
+            Kod(HttpStatusCode.Created, javob, "Yangi o'quvchi");
+            Json($$"""{ "id": {{id}}, "ism": "{{ism}}" }""", javob, "Yangi o'quvchi");
+        }
+        foreach(var (togarak, oquvchi) in new[] { (1, 1), (1, 2), (2, 2) })
+        {
+            Kod(HttpStatusCode.NoContent, await Azo(server, HttpMethod.Put, togarak, oquvchi), "Yozilish");
+        }
+    }
+
+    private static Task<Javob> Azo(ServerRunner server, HttpMethod usul, int togarak, int oquvchi) => server.Send(new(usul, $"/api/togaraklar/{togarak}/azolar/{oquvchi}"));
+}
+
+[TestClass]
+public sealed class Vazifa189Tests : ServerTest
+{
+    private const string Oraliq = "08:00 dan 20:00 gacha bo'lsin", Yarim = "Butun soatda yoki yarimda boshlanadi";
+
+    [TestMethod]
+    public async Task Togri()
+    {
+        var server = await Yoq("Vazifa189");
+        foreach(var vaqt in new[] { "08:00:00", "14:30:00", "19:30:00", "20:00:00" })
+        {
+            Json($$"""{ "nom": "C#", "boshlanadi": "{{vaqt}}", "zaxira": null }""", await Sora(server, $"\"{vaqt}\""), vaqt);
+        }
+        Json("""{ "nom": "C#", "boshlanadi": "09:00:00", "zaxira": "10:30:00" }""", await Sora(server, "\"09:00:00\"", "\"10:30:00\""), "Zaxira vaqti bilan");
+    }
+
+    [TestMethod]
+    [DataRow("07:30:00", Oraliq)]
+    [DataRow("07:59:00", Oraliq)]
+    [DataRow("20:00:01", Oraliq)]
+    [DataRow("20:30:00", Oraliq)]
+    [DataRow("00:00:00", Oraliq)]
+    [DataRow("08:01:00", Yarim)]
+    [DataRow("14:15:00", Yarim)]
+    [DataRow("14:30:15", Yarim)]
+    [DataRow("19:59:00", Yarim)]
+    public async Task Xato(string vaqt, string xabar) => Tekshir([("boshlanadi", xabar)], await Sora(await Yoq("Vazifa189"), $"\"{vaqt}\""), vaqt);
+
+    [TestMethod]
+    public async Task IkkiMaydonVaYoq()
+    {
+        var server = await Yoq("Vazifa189");
+        Tekshir([("boshlanadi", Oraliq), ("zaxira", Yarim)], await Sora(server, "\"07:00:00\"", "\"14:10:00\""), "Ikkala maydon xato");
+        Tekshir([("zaxira", Oraliq)], await Sora(server, "\"09:00:00\"", "\"21:00:00\""), "Faqat zaxira xato");
+        Tekshir([("boshlanadi", "Vaqt kerak")], await Sora(server, "null"), "`boshlanadi: null`");
+        Tekshir([("boshlanadi", "Vaqt kerak")], await server.Post("/api/darslar", """{ "nom": "C#" }"""), "`boshlanadi` yuborilmagan");
+    }
+
+    [TestMethod]
+    public async Task BirdanKop()
+    {
+        var server = await Yoq("Vazifa189");
+        await Task.WhenAll(Enumerable.Range(0, 2000).Select(async i =>
+        {
+            var (vaqt, xabar) = i % 2 == 0 ? ("07:00:00", Oraliq) : ("14:10:00", Yarim);
+            Tekshir([("boshlanadi", xabar)], await Sora(server, $"\"{vaqt}\""), $"Bir vaqtda kelgan so'rovlardan biri ({vaqt}) boshqaning xabarini oldi");
+        }));
+    }
+
+    private static Task<Javob> Sora(ServerRunner server, string boshlanadi, string zaxira = "null")
+        => server.Post("/api/darslar", $$"""{ "nom": "C#", "boshlanadi": {{boshlanadi}}, "zaxira": {{zaxira}} }""");
+
+    private static void Tekshir((string Maydon, string Xabar)[] kutilgan, Javob javob, string nima) => Xatolar.Tekshir(kutilgan, javob, nima);
+}
+
+/// <summary>Compares the `errors` part of a 400 answer; the case of field names does not matter.</summary>
+internal static class Xatolar
+{
+    public static void Tekshir((string Maydon, string Xabar)[] kutilgan, Javob javob, string nima)
+    {
+        Assert.AreEqual(HttpStatusCode.BadRequest, javob.Kod, $"{nima}: status kod boshqa. Javob: `{javob.Tana}`");
+        Assert.IsTrue(javob.Json.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object, $"{nima}: javobda `errors` yo'q: `{javob.Tana}`");
+        var bor = errors.EnumerateObject().SelectMany(m => m.Value.EnumerateArray().Select(x => $"{m.Name}: {x}"));
+        CollectionAssert.AreEquivalent(
+            kutilgan.Select(k => $"{k.Maydon}: {k.Xabar}".ToLowerInvariant()).ToArray(),
+            bor.Select(b => b.ToLowerInvariant()).ToArray(),
+            $"{nima}. Kutilgan xatolar: {string.Join("; ", kutilgan)}. Javob: `{javob.Tana}`");
+    }
+}
+
+[TestClass]
+public sealed class Vazifa190Tests : ServerTest
+{
+    private const string Choy = """[{ "nom": "Choy", "narx": 30000, "soni": 2 }]""";
+
+    [TestMethod]
+    public async Task Togri()
+    {
+        var server = await Yoq("Vazifa190");
+        Json("""{ "jami": 60000 }""", await Sora(server, true, "\"Chilonzor 5\"", Choy), "Yetkazish bilan");
+        Json("""{ "jami": 60000 }""", await Sora(server, false, "null", Choy), "Olib ketish");
+        Json("""{ "jami": 100 }""", await Sora(server, false, "\"\"", """[{ "nom": "Gugurt", "narx": 1, "soni": 100 }]"""), "Olib ketishda 50000 sharti yo'q, 100 dona mumkin");
+        Json("""{ "jami": 50000 }""", await Sora(server, true, "\"A\"", """[{ "nom": "Non", "narx": 5000, "soni": 4 }, { "nom": "Choy", "narx": 30000, "soni": 1 }]"""), "Roppa-rosa 50000");
+    }
+
+    [TestMethod]
+    public async Task Manzil()
+    {
+        var server = await Yoq("Vazifa190");
+        foreach(var manzil in new[] { "null", "\"\"" })
+        {
+            Xatolar.Tekshir([("Manzil", "Manzil kerak")], await Sora(server, true, manzil, Choy), $"Yetkazish bor, manzil {manzil}");
+        }
+        Xatolar.Tekshir([("Manzil", "Manzil ortiqcha")], await Sora(server, false, "\"Chilonzor 5\"", Choy), "Yetkazish yo'q, manzil bor");
+    }
+
+    [TestMethod]
+    public async Task Savat()
+    {
+        var server = await Yoq("Vazifa190");
+        Xatolar.Tekshir([("Mahsulotlar", "Savat bo'sh")], await Sora(server, true, "\"A\"", "[]"), "Bo'sh savat");
+        Xatolar.Tekshir([("Mahsulotlar", "Yetkazish 50000 so'mdan")], await Sora(server, true, "\"A\"", """[{ "nom": "Non", "narx": 49999, "soni": 1 }]"""), "49999");
+        Xatolar.Tekshir(
+            [("Mahsulotlar[1].Soni", "Soni 1 dan 100 gacha"), ("Mahsulotlar[2].Soni", "Soni 1 dan 100 gacha"), ("Mahsulotlar[2].Narx", "Narx musbat bo'lsin")],
+            await Sora(server, true, "\"A\"", """[{ "nom": "Non", "narx": 1000, "soni": 1 }, { "nom": "Tuz", "narx": 100, "soni": 101 }, { "nom": "Suv", "narx": 0, "soni": 0 }]"""), "Ikkinchi va uchinchi mahsulot xato");
+    }
+
+    [TestMethod]
+    public async Task HammasiBirdan()
+    {
+        var server = await Yoq("Vazifa190");
+        Xatolar.Tekshir([("Mijoz", "Ism kerak"), ("Manzil", "Manzil kerak"), ("Mahsulotlar", "Savat bo'sh")], await server.Post("/api/buyurtmalar", """{ "yetkazish": true }"""), "Maydonlar yuborilmagan");
+        Xatolar.Tekshir([("Mijoz", "Ism kerak"), ("Manzil", "Manzil ortiqcha"), ("Mahsulotlar[0].Soni", "Soni 1 dan 100 gacha")],
+            await server.Post("/api/buyurtmalar", """{ "mijoz": " ", "yetkazish": false, "manzil": "A", "mahsulotlar": [{ "nom": "Non", "narx": 1, "soni": -1 }] }"""), "Uchta xato");
+    }
+
+    private static Task<Javob> Sora(ServerRunner server, bool yetkazish, string manzil, string mahsulotlar)
+        => server.Post("/api/buyurtmalar", $$"""{ "mijoz": "Ali", "yetkazish": {{(yetkazish ? "true" : "false")}}, "manzil": {{manzil}}, "mahsulotlar": {{mahsulotlar}} }""");
+}
+
+[TestClass]
+public sealed class Vazifa191Tests : ServerTest
+{
+    [TestMethod]
+    public async Task KirimVaChiqim()
+    {
+        var server = await Yoq("Vazifa191");
+        Json("[]", await server.Get("/api/jurnal"), "Boshida jurnal bo'sh");
+        Json("""{ "qoldiq": 5000 }""", await Sora(server, "kirim", 5000, "Ali"), "Kirim");
+        Json("""{ "qoldiq": 3000 }""", await Sora(server, "chiqim", 2000, "Guli"), "Chiqim");
+        Json("""{ "qoldiq": 3000 }""", await server.Get("/api/kassa"), "Qoldiq");
+        Json("""[{ "kim": "Ali", "ish": "kirim", "kod": 200 }, { "kim": "Guli", "ish": "chiqim", "kod": 200 }]""", await server.Get("/api/jurnal"), "Jurnal: `GET` lar yozilmaydi");
+    }
+
+    [TestMethod]
+    public async Task RadEtilganlar()
+    {
+        var server = await Yoq("Vazifa191");
+        await Sora(server, "kirim", 1000, "Ali");
+        Kod(HttpStatusCode.Conflict, await Sora(server, "chiqim", 1001, "Vali"), "Qoldiqdan ko'p");
+        Kod(HttpStatusCode.BadRequest, await Sora(server, "kirim", 0, "Vali"), "Nol so'm");
+        Kod(HttpStatusCode.BadRequest, await Sora(server, "chiqim", -500, "Vali"), "Manfiy chiqim");
+        Kod(HttpStatusCode.Unauthorized, await Sora(server, "chiqim", 100, null), "`X-Kim` yo'q");
+        Kod(HttpStatusCode.Unauthorized, await Sora(server, "kirim", 100, " "), "`X-Kim` bo'sh");
+        Kod(HttpStatusCode.NotFound, await server.Get("/api/kassa/yoq"), "Yo'q manzil");
+        Json("""{ "qoldiq": 1000 }""", await server.Get("/api/kassa"), "Pul o'zgarmasin");
+        Json("""
+            [{ "kim": "Ali", "ish": "kirim", "kod": 200 }, { "kim": "Vali", "ish": "chiqim", "kod": 409 }, { "kim": "Vali", "ish": "kirim", "kod": 400 },
+             { "kim": "Vali", "ish": "chiqim", "kod": 400 }, { "kim": "noma'lum", "ish": "chiqim", "kod": 401 }, { "kim": "noma'lum", "ish": "kirim", "kod": 401 }]
+            """, await server.Get("/api/jurnal"), "Rad etilganlar ham jurnalda");
+    }
+
+    [TestMethod]
+    public async Task BirdanKop()
+    {
+        var server = await Yoq("Vazifa191");
+        await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Sora(server, "kirim", 10, "Ali")));
+        Json("""{ "qoldiq": 1000 }""", await server.Get("/api/kassa"), "100 ta kirim birdan");
+        var chiqimlar = await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Sora(server, "chiqim", 20, "Vali")));
+        Assert.AreEqual(50, chiqimlar.Count(j => j.Kod == HttpStatusCode.OK), "1000 so'mdan 20 tadan faqat 50 marta olish mumkin.");
+        Json("""{ "qoldiq": 0 }""", await server.Get("/api/kassa"), "Kassa bo'shadi");
+        Assert.AreEqual(200, (await server.Get("/api/jurnal")).Json.GetArrayLength(), "Jurnalda hamma so'rov bo'lsin.");
+    }
+
+    private static Task<Javob> Sora(ServerRunner server, string ish, long summa, string? kim)
+    {
+        HttpRequestMessage sorov = new(HttpMethod.Post, $"/api/kassa/{ish}") { Content = new StringContent($$"""{ "summa": {{summa}} }""", System.Text.Encoding.UTF8, "application/json") };
+        if(kim is not null) sorov.Headers.TryAddWithoutValidation("X-Kim", kim);
+        return server.Send(sorov);
+    }
+}

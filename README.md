@@ -192,6 +192,13 @@ Bu repo kursning uyga vazifalari uchun. Har bir vazifa alohida konsol dastur. Si
 | [Vazifa182](vazifalar/Vazifa182) | Kutubxona: kim nima qila oladi | 20.4 |
 | [Vazifa183](vazifalar/Vazifa183) | Eslatmalar: ikki sana | 21.1-21.3 |
 | [Vazifa184](vazifalar/Vazifa184) | Sinflar va o'quvchilar | 21.4-21.5 |
+| [Vazifa185](vazifalar/Vazifa185) | To'garaklar | 22.1-22.2 |
+| [Vazifa186](vazifalar/Vazifa186) | Dars sanalari va bayramlar | 22.3-22.4 |
+| [Vazifa187](vazifalar/Vazifa187) | Davomat foizi | 22.5 |
+| [Vazifa188](vazifalar/Vazifa188) | Xona band | 22.6 |
+| [Vazifa189](vazifalar/Vazifa189) | Dars vaqti yorlig'i | 22.8 |
+| [Vazifa190](vazifalar/Vazifa190) | Buyurtma qoidalari | 22.9 |
+| [Vazifa191](vazifalar/Vazifa191) | Kassa jurnali | 20.10-20.11 |
 
 Har bir vazifaning sharti o'z papkasidagi `README.md` da.
 

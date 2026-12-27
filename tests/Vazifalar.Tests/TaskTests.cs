@@ -4309,3 +4309,81 @@ public sealed class Vazifa181Tests
 
     private static string Yoz(string matn) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(matn));
 }
+
+[TestClass]
+public sealed class Vazifa186Tests
+{
+    [TestMethod]
+    public void ReadmeMisoli()
+        => Tekshir("2027-03-05|Du Cho Ju|4|2027-03-08 2027-03-14", "2027-03-05 Ju", "2027-03-10 Cho", "2027-03-12 Ju", "2027-03-15 Du", "Bayram tufayli: 1");
+
+    [TestMethod]
+    public void YilAlmashadi()
+        => Tekshir("2027-12-30|Yak Sha|3|2028-01-01", "2028-01-02 Yak", "2028-01-08 Sha", "2028-01-09 Yak", "Bayram tufayli: 1");
+
+    [TestMethod]
+    public void KabisaYili() => Tekshir("2028-02-28|Se Du|3|", "2028-02-28 Du", "2028-02-29 Se", "2028-03-06 Du", "Bayram tufayli: 0");
+
+    [TestMethod]
+    public void KunlarTakrorVaAralash() => Tekshir("2027-01-12|Ju Du Ju|3|", "2027-01-15 Ju", "2027-01-18 Du", "2027-01-22 Ju", "Bayram tufayli: 0");
+
+    [TestMethod]
+    public void KetmaKetBayramlar()
+        => Tekshir("2027-01-04|Du Se Cho Pay Ju Sha Yak|2|2027-01-06 2027-01-04 2027-01-05 2027-01-09", "2027-01-07 Pay", "2027-01-08 Ju", "Bayram tufayli: 3");
+
+    [TestMethod]
+    public void KunYoq() => Tekshir("2027-01-04||5|", "Kamida bitta kun kerak");
+
+    private static void Tekshir(string kiritish, params string[] kutilgan)
+        => TaskRunner.Lines(kutilgan, TaskRunner.Run("Vazifa186", kiritish.Split('|')));
+}
+
+[TestClass]
+public sealed class Vazifa187Tests
+{
+    [TestMethod]
+    public void ReadmeMisoli()
+        => TaskRunner.Lines(
+            ["Ali: 75%", "Vali: 50%", "Guli: 100%", "Sardor: belgilanmagan", "Zuhra: 50%", "Eng ko'p qoldirgan: Vali, Zuhra (2)"],
+            TaskRunner.Run("Vazifa187", "Ali: + + - k", "Vali: - - + +", "Guli: + ? ? +", "Sardor: ? ?", "Zuhra: - + + -"));
+
+    [TestMethod]
+    public void Yaxlitlash()
+        => TaskRunner.Lines(
+            ["Ali: 13%", "Vali: 63%", "Guli: 67%", "Zuhra: 33%", "Eng ko'p qoldirgan: Ali (7)"],
+            TaskRunner.Run("Vazifa187", "Ali: + - - - - - - -", "Vali: + + + k k - - -", "Guli: + + -", "Zuhra: k - -"));
+
+    [TestMethod]
+    public void HechKimQoldirmagan()
+        => TaskRunner.Lines(["Ali: 100%", "Vali: belgilanmagan", "Hech kim qoldirmagan"], TaskRunner.Run("Vazifa187", "Ali: k k", "Vali:", "", "Guli: -"));
+
+    [TestMethod]
+    public void HammasiniQoldirgan() => TaskRunner.Lines(["Ali: 0%", "Eng ko'p qoldirgan: Ali (1)"], TaskRunner.Run("Vazifa187", "Ali: ? - ?"));
+}
+
+[TestClass]
+public sealed class Vazifa188Tests
+{
+    [TestMethod]
+    public void ReadmeMisoli()
+        => TaskRunner.Lines(
+            ["101-xona: C# 1 va Ingliz tili (Ju)", "101-xona: Ingliz tili va Robototexnika (Ju)"],
+            TaskRunner.Run("Vazifa188", "C# 1 | 101 | Du Cho Ju | 14:00 | 90", "Ingliz tili | 101 | Se Ju | 15:00 | 60", "Robototexnika | 101 | Du Ju | 15:30 | 90", "Matematika | 102 | Du Cho Ju | 14:00 | 90"));
+
+    [TestMethod]
+    public void KetmaKet()
+        => TaskRunner.Lines(["Hammasi joyida"], TaskRunner.Run("Vazifa188", "B | 7 | Du | 10:00 | 60", "A | 7 | Du | 09:00 | 60", "D | 7 | Du | 11:00 | 45"));
+
+    [TestMethod]
+    public void IchidaTurgan()
+        => TaskRunner.Lines(["7-xona: A va B (Du Se Yak)", "7-xona: A va D (Se)", "7-xona: B va D (Se)"],
+            TaskRunner.Run("Vazifa188", "A | 7 | Yak Du Se | 09:00 | 180", "B | 7 | Se Yak Du | 10:00 | 30", "D | 7 | Se | 09:00 | 180"));
+
+    [TestMethod]
+    public void YarimTun()
+        => TaskRunner.Lines(["7-xona: A va B (Sha)"],
+            TaskRunner.Run("Vazifa188", "A | 7 | Sha | 22:30 | 90", "B | 7 | Sha | 23:00 | 60", "D | 7 | Sha | 00:00 | 60", "E | 7 | Yak | 23:00 | 60", "", "F | 7 | Sha | 23:00 | 60"));
+
+    [TestMethod]
+    public void BittaGuruh() => TaskRunner.Lines(["Hammasi joyida"], TaskRunner.Run("Vazifa188", "A | 7 | Du | 09:00 | 60"));
+}
